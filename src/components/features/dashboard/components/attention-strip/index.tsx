@@ -17,7 +17,8 @@ const CHIP_CLASS: Record<IAttentionItem["tone"], string> = {
 };
 
 /**
- * Hàng "Cần chú ý" đầu dashboard, dạng chip gọn một hàng: hạn trả thẻ, phí sắp tính, tài sản ròng âm.
+ * Hàng "Cần chú ý" đầu dashboard, dạng chip gọn một hàng: hạn trả thẻ, chi dự kiến thiếu tiền,
+ * phí sắp tính, tài sản ròng âm.
  * Mô tả chi tiết nằm trong tooltip của chip. Không có gì thì ẩn. Nút trong chip đều là nút viền
  * (nút đặc duy nhất của header là "Ghi giao dịch").
  */
@@ -32,7 +33,9 @@ export default function AttentionStrip() {
             className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
         >
             {attentionItems.map((item) => {
-                const hasAction = Boolean(item.payCard || item.rolloverCard || item.journeyCard);
+                const hasAction = Boolean(
+                    item.payCard || item.rolloverCard || item.journeyCard || item.fundSource,
+                );
                 return (
                     <div
                         key={item.key}
@@ -59,6 +62,18 @@ export default function AttentionStrip() {
                             >
                                 <ArrowLeftRight data-icon="inline-start" />
                                 Thanh toán
+                            </Button>
+                        ) : null}
+                        {item.fundSource ? (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                className="rounded-full bg-card"
+                                onClick={() => handlePayCard(item.fundSource!._id, item.fundSource!.amount)}
+                            >
+                                <ArrowLeftRight data-icon="inline-start" />
+                                Chuyển tiền vào
                             </Button>
                         ) : null}
                         {item.rolloverCard ? (

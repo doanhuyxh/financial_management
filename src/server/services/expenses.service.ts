@@ -32,9 +32,10 @@ import { parseTransactionDate } from "../utils/transactionDate";
 import { safeRollback } from "../utils/safeRollback";
 import { assertLedgerUnlocked } from "../utils/ledgerLock";
 import {
-    availableBalanceFilter,
-    availableCreditFilter,
+    getReservationWarning,
     insufficientMessage,
+    spendableBalanceFilter,
+    spendableCreditFilter,
 } from "../utils/reservation";
 import { recordAgentCreateAudit, recordTransactionAudit } from "../utils/transactionAudit";
 import {
@@ -162,14 +163,14 @@ async function adjustSourceBalance(
             throw new Error("Vượt hạn mức tín dụng còn lại");
         }
 
-        // Apply: tính cả phần đang giữ chỗ cho chi dự kiến (reservation.ts)
+        // Apply: chỉ chặn theo hạn mức thật; giữ chỗ chi dự kiến không chặn (reservation.ts)
         const updated = await SourcesOfMoneyModel.findOneAndUpdate(
             {
                 _id: sourceId,
                 userId,
                 type: SourcesOfMoneyType.CREDIT_CARD,
                 ...(direction === "apply"
-                    ? availableCreditFilter(amount)
+                    ? spendableCreditFilter(amount)
                     : { "creditDetails.currentDebt": { $gte: amount - 0.0001 } }),
             },
             { $inc: { "creditDetails.currentDebt": debtDelta } },
@@ -178,7 +179,7 @@ async function adjustSourceBalance(
         if (!updated) {
             throw new Error(
                 direction === "apply"
-                    ? insufficientMessage(source, amount)
+                    ? insufficientMessage(source)
                     : "Không thể hoàn dư nợ dưới 0",
             );
         }
@@ -192,7 +193,7 @@ async function adjustSourceBalance(
         type: { $ne: SourcesOfMoneyType.CREDIT_CARD },
     };
     if (direction === "apply") {
-        Object.assign(filter, availableBalanceFilter(amount));
+        Object.assign(filter, spendableBalanceFilter(amount));
     }
 
     const updated = await SourcesOfMoneyModel.findOneAndUpdate(
@@ -204,7 +205,7 @@ async function adjustSourceBalance(
     if (!updated) {
         throw new Error(
             direction === "apply"
-                ? insufficientMessage(source, amount)
+                ? insufficientMessage(source)
                 : "Hoàn tiền vào nguồn thất bại",
         );
     }
@@ -334,7 +335,12 @@ export class ExpensesService {
                     kind: TransactionAuditKind.EXPENSE,
                     created: populated,
                 });
-                return successResponse(populated, "Tạo chi tiêu thành công");
+                // Lấn vào tiền đang giữ cho chi dự kiến: vẫn ghi, kèm cảnh báo (agent MCP đọc được)
+                const reservationWarning = await getReservationWarning(user.userId, payload.sourceOfMoneyId);
+                return successResponse(
+                    reservationWarning ? { ...populated, reservationWarning } : populated,
+                    "Tạo chi tiêu thành công",
+                );
             } catch (createError) {
                 const context = {
                     userId: user.userId,
@@ -463,7 +469,11 @@ export class ExpensesService {
                 });
 
                 const populated = await getPopulatedExpense(id, user.userId);
-                return successResponse(populated, "Cập nhật chi tiêu thành công");
+                const reservationWarning = await getReservationWarning(user.userId, payload.sourceOfMoneyId);
+                return successResponse(
+                    reservationWarning ? { ...populated, reservationWarning } : populated,
+                    "Cập nhật chi tiêu thành công",
+                );
             } catch (updateError) {
                 // Roll back to previous balances
                 if (sameSource) {

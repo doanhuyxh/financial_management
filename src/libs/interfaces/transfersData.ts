@@ -35,6 +35,8 @@ export interface ITransfersData {
     transferredAt: string;
     createdAt?: string;
     updatedAt?: string;
+    /** Chỉ có trong response tạo/sửa: khoản này lấn vào tiền đang giữ cho chi dự kiến (số dư dự kiến âm) */
+    reservationWarning?: string;
 }
 
 export interface IFromTransfersData {

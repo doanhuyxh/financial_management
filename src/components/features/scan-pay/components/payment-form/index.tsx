@@ -18,7 +18,9 @@ import type { SelectOptionOrGroup } from "@/libs/interfaces/selectOption";
 import { SOURCES_OF_MONEY_TYPE_LABELS } from "@/libs/interfaces/sourcesOfMoneyData";
 import { formatMoney } from "@/libs/utils/formatMoney";
 import { groupSuggestedOptions } from "@/libs/utils/suggestionOptions";
-import { getAvailableAmount } from "@/libs/utils/trackedAmount";
+import { getForecastAmount, getSpendableAmount, getSpendImpact } from "@/libs/utils/plannedForecast";
+import PlannedShortfallAlert from "@/components/common/planned-shortfall-alert";
+import { useGetPlannedExpenses } from "@/libs/hooks/customHooks/usePlannedExpenses";
 
 const NOTE_MAX_LENGTH = 500;
 
@@ -59,6 +61,11 @@ export default function PaymentForm() {
     const selectedApp = bankApps.find((item) => item.appId === appId);
     const selectedSource = sources.find((item) => item._id === sourceId);
     const hasQrAmount = qr?.amount != null;
+    const amountWatch = useWatch({ control, name: "amount" });
+    // Chi lấn vào tiền đang giữ cho chi dự kiến: chỉ cảnh báo, không hỏi lại — hộp thoại làm mất
+    // "cử chỉ người dùng" nên Safari chặn copy số TK / mở app ngân hàng (xem handleClick)
+    const { data: plannedData } = useGetPlannedExpenses();
+    const spendImpact = getSpendImpact(selectedSource, plannedData?.data?.items ?? [], Number(amountWatch) || 0);
 
     // Danh sách app tải xong sau khi form mở: điền app của nguồn đang chọn
     const appsReady = bankApps.length > 0;
@@ -106,7 +113,7 @@ export default function PaymentForm() {
                 .map((item) => ({
                 value: item._id,
                 label: item.name,
-                hint: formatMoney(getAvailableAmount(item)),
+                hint: formatMoney(getSpendableAmount(item)),
                 })),
         [sources, suggestedSourceIds],
     );
@@ -209,7 +216,10 @@ export default function PaymentForm() {
                         extra={
                             selectedSource ? (
                                 <span className="money-value">
-                                    Số dư khả dụng: {formatMoney(getAvailableAmount(selectedSource))}
+                                    Số dư: {formatMoney(getSpendableAmount(selectedSource))}
+                                    {(selectedSource.reservedAmount ?? 0) > 0
+                                        ? ` · dự kiến còn ${formatMoney(getForecastAmount(selectedSource))} sau chi dự kiến`
+                                        : null}
                                 </span>
                             ) : sources.length === 0 ? (
                                 "Chưa có nguồn ngân hàng / ví nào. Thêm ở trang Nguồn tiền."
@@ -287,6 +297,8 @@ export default function PaymentForm() {
                     </FormField>
                 )}
             />
+
+            <PlannedShortfallAlert impact={spendImpact} />
 
             <div className="flex flex-col gap-2 pt-1">
                 <Button type="submit" size="lg" disabled={isSubmitting || sources.length === 0}>

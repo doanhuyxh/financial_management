@@ -19,6 +19,9 @@ import dayjs from "dayjs";
 import AmountSuggestionChips from "@/components/common/amount-suggestion-chips";
 import AmountInput from "@/components/common/amount-input";
 import CardUsageFeeAlert from "@/components/features/expenses/components/expenses-form-modal/components/card-usage-fee-alert";
+import PlannedShortfallAlert, { describeSpendImpact } from "@/components/common/planned-shortfall-alert";
+import { Alert, AlertDescription } from "@/components/shadcn/ui/alert";
+import { useAppFeedback } from "@/libs/hooks/useAppFeedback";
 import { useExpensesContext } from "@/components/features/expenses/context";
 import {
     formatMoney,
@@ -42,7 +45,7 @@ import {
 } from "@/libs/interfaces/sourcesOfMoneyData";
 import { groupSuggestedOptions } from "@/libs/utils/suggestionOptions";
 import { calcPercentFee, getForeignFeeConfig } from "@/libs/utils/cardFee";
-import { getAvailableAmount } from "@/libs/utils/trackedAmount";
+import { getForecastAmount, getSpendableAmount, getSpendImpact } from "@/libs/utils/plannedForecast";
 
 type FormValues = {
     categoryId: string;
@@ -67,10 +70,10 @@ function createEmptyValues(): FormValues {
     };
 }
 
-/** Phần còn chi được: đã trừ khoản đang giữ chỗ cho chi dự kiến. */
+/** Số còn chi được thật (số dư / hạn mức còn lại). Giữ chỗ chi dự kiến không chặn chi tiêu (giữ chỗ mềm). */
 function getSourceRemaining(source?: ISourcesOfMoneyData | null) {
     if (!source) return null;
-    return getAvailableAmount(source);
+    return getSpendableAmount(source);
 }
 
 export default function ExpensesFormModal() {
@@ -83,7 +86,9 @@ export default function ExpensesFormModal() {
         closeModal,
         handleSubmit: submitExpense,
         handleSubmitPlanned,
+        plannedItems,
     } = useExpensesContext();
+    const { modal } = useAppFeedback();
 
     const {
         control,
@@ -127,19 +132,19 @@ export default function ExpensesFormModal() {
         [sources, selectedSourceId],
     );
 
+    // Số tiền của bản ghi đang sửa đã nằm trong nguồn đang chọn: chi tiêu đã bị trừ, chi dự kiến đã giữ chỗ
+    const editingOnSameSource =
+        editingRecord && getRefId(editingRecord.sourceOfMoneyId) === selectedSourceId
+            ? editingRecord.amount
+            : 0;
     const remaining = useMemo(() => {
         const base = getSourceRemaining(selectedSource);
         if (base == null) return null;
-        // Sửa trên cùng nguồn: số tiền của bản ghi đang sửa đã bị trừ / giữ chỗ — cộng lại để hiển thị
-        if (
-            editingRecord &&
-            getRefId(editingRecord.sourceOfMoneyId) === selectedSourceId
-        ) {
-            return Math.max(0, base + editingRecord.amount);
-        }
-        return Math.max(0, base);
-    }, [selectedSource, editingRecord, selectedSourceId]);
+        // Sửa chi tiêu trên cùng nguồn: cộng lại số đã trừ để hiển thị
+        return Math.max(0, base + (editingItem ? editingOnSameSource : 0));
+    }, [selectedSource, editingItem, editingOnSameSource]);
     const reservedOnSource = selectedSource?.reservedAmount ?? 0;
+    const amountNumber = Number(amountWatch) || 0;
 
 
     // Phí giao dịch quốc tế: chỉ khi tạo, trên thẻ có cấu hình phí loại đó
@@ -162,6 +167,20 @@ export default function ExpensesFormModal() {
     const foreignFeeAmount = foreignFeeConfig
         ? calcPercentFee(Number(amountWatch) || 0, foreignFeeConfig.percent, foreignFeeConfig.min)
         : 0;
+
+    // Giữ chỗ mềm: chi lấn vào tiền đang giữ cho chi dự kiến vẫn được, chỉ cảnh báo + hỏi lại khi lưu
+    const spendImpact = futureMode
+        ? null
+        : getSpendImpact(
+              selectedSource,
+              plannedItems,
+              amountNumber + foreignFeeAmount - (editingItem ? editingOnSameSource : 0),
+          );
+    // Tạo / sửa chi dự kiến: số dư dự kiến sau khoản này (âm = tới ngày sẽ thiếu, vẫn lưu được)
+    const plannedForecast =
+        futureMode && selectedSource && amountNumber > 0
+            ? getForecastAmount(selectedSource) - amountNumber + (isEditPlanned ? editingOnSameSource : 0)
+            : null;
 
     // Đổi sang nguồn không có loại phí đang chọn thì bỏ chọn
     useEffect(() => {
@@ -324,6 +343,20 @@ export default function ExpensesFormModal() {
 
         const shouldKeepOpen = !isEdit && keepCreating;
 
+        if (spendImpact) {
+            const proceed = await new Promise<boolean>((resolve) =>
+                modal.confirm({
+                    title: "Vẫn chi vào tiền đang giữ?",
+                    content: describeSpendImpact(spendImpact),
+                    okText: "Vẫn chi",
+                    cancelText: "Quay lại sửa",
+                    onOk: () => resolve(true),
+                    onCancel: () => resolve(false),
+                }),
+            );
+            if (!proceed) return;
+        }
+
         if (futureMode) {
             const success = await handleSubmitPlanned(
                 {
@@ -478,10 +511,12 @@ export default function ExpensesFormModal() {
                         selectedSource ? (
                             <span className="money-value">
                                 {selectedSource.type === SourcesOfMoneyType.CREDIT_CARD
-                                    ? `Hạn mức khả dụng: ${formatMoney(remaining)}`
-                                    : `Số dư khả dụng: ${formatMoney(remaining)}`}
+                                    ? `Hạn mức còn lại: ${formatMoney(remaining)}`
+                                    : `Số dư: ${formatMoney(remaining)}`}
                                 {reservedOnSource > 0
-                                    ? ` · đang giữ ${formatMoney(reservedOnSource)} cho chi dự kiến`
+                                    ? ` · đang giữ ${formatMoney(reservedOnSource)} cho chi dự kiến, dự kiến còn ${formatMoney(
+                                          getForecastAmount(selectedSource),
+                                      )}`
                                     : null}
                             </span>
                         ) : undefined
@@ -510,6 +545,17 @@ export default function ExpensesFormModal() {
                         />
                     </div>
                 </FormField>
+
+                <PlannedShortfallAlert impact={spendImpact} />
+                {plannedForecast != null && plannedForecast < 0 ? (
+                    <Alert className="border-warn/40 bg-warn-soft text-warn">
+                        <AlertDescription className="money-value">
+                            {`Số dư hiện có chưa đủ cho khoản này: dự kiến thiếu ${formatMoney(
+                                -plannedForecast,
+                            )}. Vẫn lưu được; nhớ nạp thêm trước ngày chi.`}
+                        </AlertDescription>
+                    </Alert>
+                ) : null}
 
                 {/* Ghi chính khoản phí thẻ thì không tính là chi tiêu của kỳ */}
                 {!isEdit && !futureMode && !createDefaults?.cardFeeType ? (
@@ -553,7 +599,7 @@ export default function ExpensesFormModal() {
                         <span className="flex flex-col">
                             <span>Chi trong tương lai</span>
                             <span className="text-xs text-muted-foreground">
-                                Giữ chỗ số tiền trong nguồn; tới ngày bấm Xác nhận để ghi thành chi tiêu, hoặc Hủy
+                                Giữ chỗ số tiền trong nguồn (không chặn chi tiêu khác); tới ngày bấm Xác nhận để ghi thành chi tiêu, hoặc Hủy
                             </span>
                         </span>
                     </label>

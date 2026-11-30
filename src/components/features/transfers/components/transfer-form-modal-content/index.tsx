@@ -20,6 +20,10 @@ import DebouncedNumberInput from "@/components/common/input/DebouncedNumberInput
 import AmountSuggestionChips from "@/components/common/amount-suggestion-chips";
 import AmountInput from "@/components/common/amount-input";
 import CardPaymentFeeAlert from "@/components/common/card-payment-fee-alert";
+import PlannedShortfallAlert, { describeSpendImpact } from "@/components/common/planned-shortfall-alert";
+import { useAppFeedback } from "@/libs/hooks/useAppFeedback";
+import { useGetPlannedExpenses } from "@/libs/hooks/customHooks/usePlannedExpenses";
+import { getSpendImpact } from "@/libs/utils/plannedForecast";
 import TransferPairSuggestions from "@/components/features/transfers/components/transfer-pair-suggestions";
 import { formatMoney } from "@/components/features/transfers/utils";
 import { useGetCategories } from "@/libs/hooks/customHooks/useCategories";
@@ -126,6 +130,10 @@ export default function TransferFormModalContent({
     const suggestions = suggestionsData?.data;
 
     const sources = sourcesData?.data?.items ?? [];
+    // Chi dự kiến đang chờ: chuyển đi lấn vào tiền đang giữ thì cảnh báo + hỏi lại (giữ chỗ mềm)
+    const { data: plannedData } = useGetPlannedExpenses();
+    const plannedItems = plannedData?.data?.items;
+    const { modal } = useAppFeedback();
 
     const fromSource = useMemo(
         () => sources.find((item) => item._id === fromSourceId) ?? null,
@@ -159,6 +167,7 @@ export default function TransferFormModalContent({
 
     const availableOut = getAvailableOut(fromSource);
     const maxToCredit = getMaxToCredit(toSource);
+    const spendImpact = getSpendImpact(fromSource, plannedItems ?? [], amount);
 
     const categoryOptions = filterCategoriesByKind(
         categoriesData?.data?.items ?? [],
@@ -347,6 +356,20 @@ export default function TransferFormModalContent({
             transferredAt: values.transferredAt.toISOString(),
         };
 
+        if (spendImpact) {
+            const proceed = await new Promise<boolean>((resolve) =>
+                modal.confirm({
+                    title: "Vẫn chuyển tiền đang giữ?",
+                    content: describeSpendImpact(spendImpact),
+                    okText: "Vẫn chuyển",
+                    cancelText: "Quay lại sửa",
+                    onOk: () => resolve(true),
+                    onCancel: () => resolve(false),
+                }),
+            );
+            if (!proceed) return;
+        }
+
         const success = await onSubmit(payload, { keepOpen: keepCreating });
         if (success && keepCreating) {
             // Giữ lại ngày đã chọn để nhập nhanh nhiều khoản trong cùng ngày
@@ -498,6 +521,7 @@ export default function TransferFormModalContent({
                     />
                 </div>
 
+                <PlannedShortfallAlert impact={spendImpact} />
                 <CardPaymentFeeAlert source={toSource} date={transferredAtWatch} />
 
                 {fromIsCredit && !toIsCredit && interestRate != null ? (
