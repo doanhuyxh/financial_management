@@ -26,6 +26,8 @@ export const configQueryKey = {
 	VIETQR_BANKS: "vietqr-banks",
 	VIETQR_BANK_APPS: "vietqr-bank-apps",
 	PUBLIC_SHARE: "public-share",
+	MONTHLY_REPORTS: "monthly-reports",
+	PUBLIC_REPORT: "public-report",
 	SETTINGS: "settings",
 	TRANSACTION_AUDITS: "transaction-audits",
 	MCP_TOKENS: "mcp-tokens",

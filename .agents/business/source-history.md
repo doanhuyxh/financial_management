@@ -29,6 +29,8 @@
 
 ## Link chia sẻ public
 
+> `shareLinks` còn chứa link báo cáo tháng (`kind = MONTHLY_REPORT`, xem [monthly-report.md](monthly-report.md)); các API ở đây chỉ nhận link `SOURCE`.
+
 Mỗi link gắn với **đúng một** nguồn tiền; một nguồn có thể có nhiều link (mỗi người nhận một link). Quản lý trong modal "Chia sẻ" (`source-history/components/share-links-modal`) mở từ nút "Chia sẻ" trên trang lịch sử.
 
 **API nội bộ (cần JWT, lọc `userId`):**

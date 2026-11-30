@@ -10,7 +10,7 @@ interface IColorPickerProps {
     onChange?: (value: string | null) => void;
 }
 
-/** Bảng 10 màu cố định (đọc được trên nền sáng và tối) + "Tự động". */
+/** Bảng 8 màu cố định (lưu bản sáng; lúc hiển thị tự đổi sang bản tối) + "Tự động". */
 export default function ColorPicker({ value, onChange }: IColorPickerProps) {
     return (
         <div className="flex flex-wrap items-center gap-2">

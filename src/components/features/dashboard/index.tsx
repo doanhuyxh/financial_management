@@ -1,6 +1,7 @@
 "use client";
 
 import DashboardContextProvider from "@/components/features/dashboard/context";
+import ReportReminder from "@/components/features/dashboard/components/report-reminder";
 import AttentionStrip from "@/components/features/dashboard/components/attention-strip";
 import NetWorthHero from "@/components/features/dashboard/components/net-worth-hero";
 import MonthSummary from "@/components/features/dashboard/components/month-summary";
@@ -16,6 +17,7 @@ export default function DashboardComponent() {
     return (
         <DashboardContextProvider>
             <div className="flex flex-col gap-4">
+                <ReportReminder />
                 <AttentionStrip />
                 <MonthSummary />
                 <NetWorthHero />

@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 import { useDepositRateCompareContext } from "@/components/features/deposit-rate-compare/context";
 import { formatRate } from "@/components/features/deposit-rate-compare/utils";
-import { CATEGORY_PALETTE } from "@/libs/utils/categoryColor";
+import { CATEGORY_PALETTE, CATEGORY_PALETTE_DARK } from "@/libs/utils/categoryColor";
+import { useIsDarkMode } from "@/libs/hooks/useIsDarkMode";
 import { cn } from "@/libs/shadcn/utils";
 
 const WIDTH = 1000;
@@ -15,6 +16,7 @@ const PAD = { left: 44, right: 24, top: 14, bottom: 14 };
  * Cho thấy chỗ lãi suất nhảy bậc (gửi dài thêm có đáng không). Bấm nhãn kỳ hạn để chọn.
  */
 export default function RateChart() {
+    const isDark = useIsDarkMode();
     const { options, availableTerms, scenario, handleScenarioChange } = useDepositRateCompareContext();
 
     const chart = useMemo(() => {
@@ -41,13 +43,13 @@ export default function RateChart() {
                     ? `${option.bankName} · ${option.product}`
                     : option.bankName,
             // Theo thứ tự, không băm id: hai đường chỉ trùng màu khi nhiều hơn số màu trong bảng
-            color: CATEGORY_PALETTE[index % CATEGORY_PALETTE.length],
+            color: (isDark ? CATEGORY_PALETTE_DARK : CATEGORY_PALETTE)[index % CATEGORY_PALETTE.length],
             points: availableTerms.flatMap((term, index) =>
                 option.rates.has(term) ? [{ term, rate: option.rates.get(term)!, x: x(index), y: y(option.rates.get(term)!) }] : [],
             ),
         }));
         return { x, y, ticks, lines };
-    }, [options, availableTerms]);
+    }, [options, availableTerms, isDark]);
 
     if (!chart) return null;
 

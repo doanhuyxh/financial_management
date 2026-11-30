@@ -9,6 +9,7 @@ import { Input } from "@/components/shadcn/ui/input";
 import { useCategoryContext } from "@/components/features/categories/context";
 import { CATEGORY_KIND_LABELS, CategoryKind } from "@/libs/interfaces/categoriesData";
 import { getCategoryColor } from "@/libs/utils/categoryColor";
+import { useIsDarkMode } from "@/libs/hooks/useIsDarkMode";
 import IconPicker from "@/components/features/categories/components/category-form-modal/components/icon-picker";
 import ColorPicker from "@/components/features/categories/components/category-form-modal/components/color-picker";
 
@@ -27,6 +28,7 @@ const KIND_OPTIONS = Object.values(CategoryKind).map((value) => ({
 }));
 
 export default function CategoryFormModal() {
+    const isDark = useIsDarkMode();
     const {
         modalOpen,
         editingCategory,
@@ -61,7 +63,7 @@ export default function CategoryFormModal() {
     const nameWatch = useWatch({ control, name: "name" });
     const iconWatch = useWatch({ control, name: "icon" });
     const colorWatch = useWatch({ control, name: "color" });
-    const previewColor = getCategoryColor(editingCategory?._id ?? nameWatch, colorWatch);
+    const previewColor = getCategoryColor(editingCategory?._id ?? nameWatch, colorWatch, isDark);
 
     const handleOk = handleSubmit(async (values) => {
         await submitCategory({

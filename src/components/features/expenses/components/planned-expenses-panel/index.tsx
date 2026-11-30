@@ -10,6 +10,7 @@ import { Button } from "@/components/shadcn/ui/button";
 import { useExpensesContext } from "@/components/features/expenses/context";
 import { getExpenseCategory, getExpenseSource } from "@/components/features/expenses/utils";
 import { getCategoryColor } from "@/libs/utils/categoryColor";
+import { useIsDarkMode } from "@/libs/hooks/useIsDarkMode";
 import { formatDate } from "@/libs/utils/formatDate";
 import type { IPlannedExpensesData } from "@/libs/interfaces/plannedExpensesData";
 
@@ -27,6 +28,7 @@ function isDue(record: IPlannedExpensesData) {
  * Hủy được bất cứ lúc nào. Ẩn khi không có khoản nào.
  */
 export default function PlannedExpensesPanel() {
+    const isDark = useIsDarkMode();
     const { plannedItems, openEditPlanned, handleConfirmPlanned, handleCancelPlanned } =
         useExpensesContext();
 
@@ -55,7 +57,7 @@ export default function PlannedExpensesPanel() {
                         <div key={record._id} className="flex flex-col pr-3 sm:flex-row sm:items-center sm:gap-2">
                             <div className="min-w-0 sm:flex-1">
                                 <TransactionRow
-                                    color={getCategoryColor(category?._id, category?.color)}
+                                    color={getCategoryColor(category?._id, category?.color, isDark)}
                                     icon={category?.icon || name.charAt(0).toUpperCase()}
                                     title={
                                         <>

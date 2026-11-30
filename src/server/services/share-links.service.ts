@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "crypto";
 import mongoose from "mongoose";
 import type { NextResponse } from "next/server";
 import dbConnect from "@/server/connectDb";
-import ShareLinksModel, { type IShareLink } from "@/server/models/share-links.model";
+import ShareLinksModel, { ShareLinkKind, type IShareLink } from "@/server/models/share-links.model";
 import SourcesOfMoneyModel from "@/server/models/sources-of-money.model";
 import {
     DEFAULT_SHARE_LINK_EXPIRY_DAYS,
@@ -28,12 +28,12 @@ import {
     querySourceTransactions,
 } from "./source-transactions.service";
 
-const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
-const LABEL_MAX_LENGTH = 100;
-const NOT_FOUND_MESSAGE = "Link không tồn tại hoặc đã hết hạn";
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+export const LABEL_MAX_LENGTH = 100;
+export const NOT_FOUND_MESSAGE = "Link không tồn tại hoặc đã hết hạn";
+export const DAY_MS = 24 * 60 * 60 * 1000;
 
-function hashToken(token: string) {
+export function hashToken(token: string) {
     return createHash("sha256").update(token).digest("hex");
 }
 
@@ -41,7 +41,7 @@ function hashToken(token: string) {
 function toShareLinkData(link: IShareLink) {
     return {
         _id: String(link._id),
-        sourceOfMoneyId: String(link.sourceOfMoneyId),
+        sourceOfMoneyId: String(link.sourceOfMoneyId ?? ""),
         label: link.label ?? "",
         from: link.from ?? null,
         to: link.to ?? null,
@@ -54,7 +54,7 @@ function toShareLinkData(link: IShareLink) {
 }
 
 /** Response public: không cache, không gửi URL (chứa token) qua Referer. */
-function publicResponse<T extends NextResponse>(response: T): T {
+export function publicResponse<T extends NextResponse>(response: T): T {
     response.headers.set("Referrer-Policy", "no-referrer");
     return noStore(response);
 }
@@ -68,6 +68,8 @@ async function resolveShareLink(token: string) {
     const link = await ShareLinksModel.findOne({
         tokenHash: hashToken(token),
         revokedAt: null,
+        // Link báo cáo tháng dùng đường riêng (`resolveReportShareLink`), không xem được như nguồn tiền
+        kind: { $ne: ShareLinkKind.MONTHLY_REPORT },
         $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }],
     }).lean<IShareLink>();
     if (!link) return null;
@@ -95,6 +97,7 @@ export class ShareLinksService {
         const links = await ShareLinksModel.find({
             userId: user.userId,
             sourceOfMoneyId: sourceId,
+            kind: { $ne: ShareLinkKind.MONTHLY_REPORT },
             revokedAt: null,
         })
             .sort({ createdAt: -1 })

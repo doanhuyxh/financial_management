@@ -12,6 +12,7 @@ import { useIncomesContext } from "@/components/features/incomes/context";
 import { getIncomeCategory, getIncomeSource } from "@/components/features/incomes/utils";
 import type { IIncomesData } from "@/libs/interfaces/incomesData";
 import { getCategoryColor } from "@/libs/utils/categoryColor";
+import { useIsDarkMode } from "@/libs/hooks/useIsDarkMode";
 
 const ROW_ACTIONS: IActionMenuItem[] = [
     { key: "edit", label: "Sửa" },
@@ -20,6 +21,7 @@ const ROW_ACTIONS: IActionMenuItem[] = [
 
 /** Danh sách thu nhập nhóm theo ngày (desktop + mobile). Bấm dòng để sửa. */
 export default function IncomesTable() {
+    const isDark = useIsDarkMode();
     const {
         items,
         page,
@@ -66,7 +68,7 @@ export default function IncomesTable() {
                 const name = category?.name ?? "—";
                 return (
                     <TransactionRow
-                        color={getCategoryColor(category?._id, category?.color)}
+                        color={getCategoryColor(category?._id, category?.color, isDark)}
                         icon={category?.icon || name.charAt(0).toUpperCase()}
                         title={<span className="truncate">{name}</span>}
                         subtitle={[source?.name, record.note].filter(Boolean).join(" · ") || "—"}

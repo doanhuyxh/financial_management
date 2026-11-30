@@ -4,7 +4,7 @@
  */
 export const THEME_SURFACE = {
     light: "#ffffff",
-    dark: "#131b2c",
+    dark: "#1e1e21",
 } as const;
 
 /**
@@ -12,6 +12,6 @@ export const THEME_SURFACE = {
  * `--primary` của chế độ tối để chuyển sang splash của app liền mạch.
  */
 export const BOOT_COLORS = {
-    background: "#0b1120",
-    primary: "#2563eb",
+    background: "#151517",
+    primary: "#5b5bd6",
 } as const;

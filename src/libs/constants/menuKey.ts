@@ -13,6 +13,8 @@ export const MENU_KEY = {
     /** Quét VietQR → ghi chi tiêu → mở app ngân hàng */
     SCAN_PAY: "/scan-pay",
     CATEGORIES: "/categories",
+    /** Báo cáo tài chính tháng đã chốt: `/reports`, chi tiết `/reports/<yyyy-mm>` */
+    REPORTS: "/reports",
     /** Khóa sổ + lịch sử sửa/xóa giao dịch */
     SETTINGS: "/settings",
 }
