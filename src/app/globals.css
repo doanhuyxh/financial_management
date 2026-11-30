@@ -5,114 +5,118 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens (plan 19, phương án A "Xanh ngân hàng"). Một họ trung tính lạnh (slate) cho cả sáng và tối.
- * Xanh dương chỉ dùng cho hành động; số tiền dùng màu theo nghĩa (--money-in/out, --debt...),
- * tím (--credit) cho thẻ tín dụng: hạn mức, đáo hạn, phí thẻ.
+ * Design tokens (phương án "Sổ chi tiêu ấm"). Trung tính ấm: nền xám ấm #f7f7f5 + thẻ trắng ban ngày,
+ * than dịu #151517 + chữ trắng ngà #ededec ban đêm. Indigo dịu chỉ dùng cho hành động (không dùng xanh lá
+ * để không lẫn với tiền vào). Số tiền dùng màu theo nghĩa (--money-in xanh lá, --money-out đỏ san hô,
+ * --debt...), tím (--credit) cho thẻ tín dụng: hạn mức, đáo hạn, phí thẻ.
  * Đây là nơi DUY NHẤT khai báo màu theme: component dùng class Tailwind (text-money-in...),
  * biểu đồ đọc qua hook useThemeColors. Riêng --card được chép sang src/libs/constants/brandColors.ts
  * (meta theme-color, manifest); src/server/__tests__/theme-tokens.test.ts chặn khi lệch.
+ * Màu danh mục (8 màu, cặp sáng/tối) nằm ở src/libs/utils/categoryColor.ts.
  */
 :root {
-    --background: #f4f6f9;
-    --foreground: #0f172a;
+    --background: #f7f7f5;
+    --foreground: #1f1e1c;
     --card: #ffffff;
-    --card-foreground: #0f172a;
+    --card-foreground: #1f1e1c;
     --popover: #ffffff;
-    --popover-foreground: #0f172a;
-    --primary: #1d4ed8;
-    --primary-hover: #1e40af;
+    --popover-foreground: #1f1e1c;
+    --primary: #5b5bd6;
+    --primary-hover: #4a4ac4;
     --primary-foreground: #ffffff;
-    --primary-soft: #e8effd;
-    --accent-text: #1d4ed8;
+    --primary-soft: #eeeefb;
+    --accent-text: #4f52c9;
     /* Màu đậm cuối gradient thương hiệu (panel đăng nhập) */
-    --brand-deep: #0f2a6b;
-    --secondary: #eef1f5;
-    --secondary-foreground: #0f172a;
-    --muted: #eef1f5;
-    --muted-foreground: #5b6678;
-    --accent: #eef1f5;
-    --accent-foreground: #0f172a;
-    --destructive: #b91c1c;
+    --brand-deep: #2e2f8a;
+    --secondary: #f1f0ec;
+    --secondary-foreground: #1f1e1c;
+    --muted: #f1f0ec;
+    --muted-foreground: #6b6862;
+    --accent: #f1f0ec;
+    --accent-foreground: #1f1e1c;
+    --destructive: #b42318;
     --destructive-foreground: #ffffff;
-    --border: #dfe4ea;
-    --input: #dfe4ea;
-    --ring: #94a3b8;
+    --border: #e8e6e1;
+    --input: #d9d6cf;
+    --ring: #a5a6ee;
 
-    --money-in: #047857;
-    --money-in-soft: #e5f4ee;
-    --money-out: #be123c;
-    --money-out-soft: #fdecef;
-    --debt: #b91c1c;
-    --debt-soft: #fdeaea;
-    --warn: #b45309;
+    /* Độ tương phản chữ trên nền thẻ: thu 5.0:1, chi 5.2:1 */
+    --money-in: #17804f;
+    --money-in-soft: #e8f4ec;
+    --money-out: #bf4237;
+    --money-out-soft: #fbedea;
+    --debt: #b42318;
+    --debt-soft: #fdeceb;
+    --warn: #b26a00;
     --warn-soft: #fdf3e2;
-    --credit: #6d28d9;
-    --credit-soft: #f1ebfc;
-    /* Biểu đồ (plan 21 F): cột chi trung tính, chỉ ngày chi bất thường đậm; cột thu xanh lá dịu */
-    --chart-out: #a3adbd;
-    --chart-out-strong: #475569;
-    --chart-in: #5fae8c;
+    --credit: #7a45c2;
+    --credit-soft: #f3edfb;
+    /* Biểu đồ: cột chi trung tính ấm, chỉ ngày chi bất thường đậm; cột thu xanh lá dịu */
+    --chart-out: #c9c4ba;
+    --chart-out-strong: #57534c;
+    --chart-in: #4caf7d;
 
     --sidebar: #ffffff;
-    --sidebar-foreground: #0f172a;
+    --sidebar-foreground: #1f1e1c;
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: #ffffff;
     --sidebar-accent: var(--primary-soft);
     --sidebar-accent-foreground: var(--accent-text);
     --sidebar-accent-active: var(--primary-soft);
-    --sidebar-border: #dfe4ea;
-    --sidebar-ring: #94a3b8;
+    --sidebar-border: #e8e6e1;
+    --sidebar-ring: #a5a6ee;
 }
 
 .dark {
-    --background: #0b1120;
-    --foreground: #f1f5f9;
-    --card: #131b2c;
-    --card-foreground: #f1f5f9;
-    --popover: #131b2c;
-    --popover-foreground: #f1f5f9;
-    --primary: #2563eb;
-    --primary-hover: #3b74f0;
+    --background: #151517;
+    --foreground: #ededec;
+    --card: #1e1e21;
+    --card-foreground: #ededec;
+    --popover: #1e1e21;
+    --popover-foreground: #ededec;
+    /* Giữ nguyên tông với chế độ sáng: chữ trắng trên nút vẫn 5.4:1 */
+    --primary: #5b5bd6;
+    --primary-hover: #6b6de0;
     --primary-foreground: #ffffff;
-    --primary-soft: rgba(96, 165, 250, 0.14);
-    --accent-text: #7fb0fb;
-    --brand-deep: #0f2a6b;
-    --secondary: #1b2538;
-    --secondary-foreground: #f1f5f9;
-    --muted: #1b2538;
-    --muted-foreground: #94a3b8;
-    --accent: #1b2538;
-    --accent-foreground: #f1f5f9;
-    --destructive: #f87171;
-    --destructive-foreground: #0b1120;
-    --border: #273349;
-    --input: #273349;
-    --ring: #475569;
+    --primary-soft: rgba(124, 127, 240, 0.16);
+    --accent-text: #9a9cf5;
+    --brand-deep: #2e2f8a;
+    --secondary: #27272b;
+    --secondary-foreground: #ededec;
+    --muted: #27272b;
+    --muted-foreground: #a3a19b;
+    --accent: #27272b;
+    --accent-foreground: #ededec;
+    --destructive: #f27a70;
+    --destructive-foreground: #151517;
+    --border: #2e2e33;
+    --input: #3a3a40;
+    --ring: #5c5ec0;
 
-    /* Plan 21 B: bớt bão hòa để số tiền không "phát sáng" trên nền tối (vẫn ≥ 7:1 trên --card) */
-    --money-in: #4fbf95;
-    --money-in-soft: rgba(52, 211, 153, 0.12);
-    --money-out: #ec8796;
-    --money-out-soft: rgba(251, 113, 133, 0.12);
-    --debt: #f87171;
-    --debt-soft: rgba(248, 113, 113, 0.12);
-    --warn: #fbbf24;
-    --warn-soft: rgba(251, 191, 36, 0.12);
-    --credit: #b79cfb;
-    --credit-soft: rgba(167, 139, 250, 0.14);
-    --chart-out: #3e4b61;
-    --chart-out-strong: #a3b1c6;
-    --chart-in: #3f9a77;
+    /* Bớt bão hòa để số tiền không "phát sáng" trên nền tối (trên nền thẻ: thu 7.7:1, chi 6.9:1) */
+    --money-in: #5cc491;
+    --money-in-soft: rgba(92, 196, 145, 0.12);
+    --money-out: #f08c7f;
+    --money-out-soft: rgba(240, 140, 127, 0.12);
+    --debt: #f27a70;
+    --debt-soft: rgba(242, 122, 112, 0.12);
+    --warn: #f2b544;
+    --warn-soft: rgba(242, 181, 68, 0.12);
+    --credit: #b99af2;
+    --credit-soft: rgba(185, 154, 242, 0.14);
+    --chart-out: #3a3a40;
+    --chart-out-strong: #a3a19b;
+    --chart-in: #3f9e70;
 
-    --sidebar: #131b2c;
-    --sidebar-foreground: #e2e8f0;
+    --sidebar: #1e1e21;
+    --sidebar-foreground: #e4e3e0;
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: #ffffff;
     --sidebar-accent: var(--primary-soft);
     --sidebar-accent-foreground: var(--accent-text);
-    --sidebar-accent-active: rgba(96, 165, 250, 0.2);
-    --sidebar-border: #273349;
-    --sidebar-ring: #475569;
+    --sidebar-accent-active: rgba(124, 127, 240, 0.22);
+    --sidebar-border: #2e2e33;
+    --sidebar-ring: #5c5ec0;
 }
 
 @theme inline {
@@ -160,8 +164,8 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
-    /* Font có sẵn trong máy (plan 20): không tải web font. iPhone SF Pro, Android Roboto, Windows Segoe UI. */
-    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    /* Be Vietnam Pro (next/font trong src/app/layout.tsx, tự host). Font hệ thống phía sau chỉ dùng khi chưa tải xong. */
+    --font-sans: var(--font-be-vietnam-pro), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 

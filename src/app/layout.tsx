@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Be_Vietnam_Pro } from "next/font/google";
 import { type ReactNode } from "react";
 import "./globals.css";
 
@@ -49,13 +50,22 @@ export const metadata: Metadata = {
 
 // Đọc theme từ cookie ngay khi parse HTML (trước lần paint đầu) để trang vẫn build tĩnh mà không nháy màu.
 // Tạo luôn thẻ meta theme-color (thanh trình duyệt mobile) cùng màu header; ThemeToggle cập nhật khi đổi.
+// Be Vietnam Pro: thiết kế cho tiếng Việt (dấu đặt đúng chỗ, không đè dòng). next/font tự host file font lúc build,
+// không gọi Google khi chạy. Chỉ nạp 4 độ đậm đang dùng (font-normal/medium/semibold/bold).
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-be-vietnam-pro",
+});
+
 const themeScript = `try{var d=document.cookie.split("; ").indexOf("${configCookieKey.THEME_KEY}=dark")!==-1;if(d)document.documentElement.classList.add("dark");var m=document.createElement("meta");m.name="theme-color";m.content=d?"${THEME_SURFACE.dark}":"${THEME_SURFACE.light}";document.head.appendChild(m)}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="vi"
-      className="h-full antialiased"
+      className={`${beVietnamPro.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

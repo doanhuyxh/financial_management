@@ -13,6 +13,7 @@ import { useExpensesContext } from "@/components/features/expenses/context";
 import { getExpenseCategory, getExpenseSource } from "@/components/features/expenses/utils";
 import { CardFeeType, type IExpensesData } from "@/libs/interfaces/expensesData";
 import { getCategoryColor } from "@/libs/utils/categoryColor";
+import { useIsDarkMode } from "@/libs/hooks/useIsDarkMode";
 
 const ROW_ACTIONS: IActionMenuItem[] = [
     { key: "edit", label: "Sửa" },
@@ -21,6 +22,7 @@ const ROW_ACTIONS: IActionMenuItem[] = [
 
 /** Danh sách chi tiêu nhóm theo ngày (desktop + mobile). Bấm dòng để sửa. */
 export default function ExpensesTable() {
+    const isDark = useIsDarkMode();
     const {
         items,
         page,
@@ -68,7 +70,7 @@ export default function ExpensesTable() {
                 const name = category?.name ?? "—";
                 return (
                     <TransactionRow
-                        color={getCategoryColor(category?._id, category?.color)}
+                        color={getCategoryColor(category?._id, category?.color, isDark)}
                         icon={category?.icon || name.charAt(0).toUpperCase()}
                         title={
                             <>

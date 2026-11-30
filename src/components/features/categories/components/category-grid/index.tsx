@@ -28,6 +28,7 @@ import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useCategoryContext } from "@/components/features/categories/context";
 import { CategoryKind, type ICategoriesData } from "@/libs/interfaces/categoriesData";
 import { getCategoryColor } from "@/libs/utils/categoryColor";
+import { useIsDarkMode } from "@/libs/hooks/useIsDarkMode";
 import { cn } from "@/libs/shadcn/utils";
 
 const CARD_ACTIONS: IActionMenuItem[] = [
@@ -38,10 +39,11 @@ const CARD_ACTIONS: IActionMenuItem[] = [
 const SKELETON_CARDS = 6;
 
 function CategoryCard({ item, sortable }: { item: ICategoriesData; sortable: boolean }) {
+    const isDark = useIsDarkMode();
     const { monthTotals, kindFilter, openEditModal, handleDelete } = useCategoryContext();
     const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
         useSortable({ id: item._id, disabled: !sortable });
-    const color = getCategoryColor(item._id, item.color);
+    const color = getCategoryColor(item._id, item.color, isDark);
     const total = monthTotals[item._id] ?? 0;
 
     return (
