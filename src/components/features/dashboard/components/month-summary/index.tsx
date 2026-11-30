@@ -161,7 +161,13 @@ export default function MonthSummary() {
                                 <Tag color="warning">Cảnh báo</Tag>
                             </span>
                         ) : (
-                            "Dòng tiền ròng / thu nhập"
+                            <>
+                                Tiết kiệm{" "}
+                                <span className="money-value">{formatMoney(cashflow?.net ?? 0)}</span>
+                                {" · "}trên{" "}
+                                <span className="money-value">{formatMoney(cashflow?.totalIncome ?? 0)}</span>
+                                {" thu nhập"}
+                            </>
                         )
                     }
                 />

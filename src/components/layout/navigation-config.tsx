@@ -4,6 +4,7 @@ import {
     LandmarkIcon,
     LayoutGridIcon,
     PiggyBankIcon,
+    FileTextIcon,
     ReceiptIcon,
     ScanQrCodeIcon,
     RefreshCwIcon,
@@ -79,6 +80,11 @@ export const sidebarConfig: SidebarConfig = {
             title: "Đáo hạn",
             url: MENU_KEY.ROLLOVER_JOURNEY,
             icon: <RefreshCwIcon />,
+        },
+        {
+            title: "Báo cáo tháng",
+            url: MENU_KEY.REPORTS,
+            icon: <FileTextIcon />,
         },
         {
             title: "Danh mục",
