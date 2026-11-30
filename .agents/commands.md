@@ -26,9 +26,9 @@ Package manager là **bun** (không dùng npm/yarn/pnpm, không commit `package-
 | `JWT_SECRET` | Ký/verify JWT (HS256) |
 | `NEXT_PUBLIC_API_BASE_URL` | Base URL API (ví dụ `.../api`), dùng trong `fetcherBackEnd` |
 | `NEXT_PUBLIC_CLIENT_BASE_URL` | Base URL client |
-| `NEXT_DIST_DIR` | Thư mục output của build (mặc định `.next`). Hiện không script nào dùng |
+| `NEXT_DIST_DIR` | Thư mục output của build (mặc định `.next`). Chỉ `next.config.ts` đọc trực tiếp (`distDir`); không script nào đặt |
 
-Toàn bộ env được đọc tập trung qua `EnvsConfig` trong `src/libs/constants/configKey.ts`. Không đọc `process.env` rải rác.
+Toàn bộ env được đọc tập trung qua `EnvsConfig` trong `src/libs/constants/configKey.ts` (ngoại lệ: `next.config.ts` đọc `NEXT_DIST_DIR`). Không đọc `process.env` rải rác. `EnvsConfig` còn khai `NODE_ENV` (`NEXT_PUBLIC_NODE_ENV`) và `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET` nhưng **không chỗ nào dùng** (sót từ template); không cần đặt trong `.env`.
 
 ## Script một lần (`scripts/`)
 

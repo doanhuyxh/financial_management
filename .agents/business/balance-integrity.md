@@ -25,15 +25,15 @@ BalanceAdjustment `kind`: `OPENING` (số dư ban đầu) hoặc `MANUAL` (sửa
 
 ## Ghi vết rollback lỗi
 
-Mọi bước bù trừ thủ công trong 5 service ghi số dư đi qua `safeRollback(context, fn)`: lỗi thì `console.error` + tạo **IntegrityIssue** (`userId, sourceOfMoneyId, operation, step, amount, originalError, rollbackError, resolvedAt`) rồi **nuốt lỗi** để caller ném lỗi gốc và vẫn chạy các bước bù trừ sau (thứ tự giữ nguyên). Issue mở hiện ở panel đối soát và script; đối soát thành công đóng chúng.
+Mọi bước bù trừ thủ công trong 6 service ghi số dư (chi tiêu, thu nhập, chuyển tiền, đáo hạn, nguồn tiền, chi dự kiến) đi qua `safeRollback(context, fn)`: lỗi thì `console.error` + tạo **IntegrityIssue** (`userId, sourceOfMoneyId, operation, step, amount, originalError, rollbackError, resolvedAt`) rồi **nuốt lỗi** để caller ném lỗi gốc và vẫn chạy các bước bù trừ sau (thứ tự giữ nguyên). Issue mở hiện ở panel đối soát và script; đối soát thành công đóng chúng.
 
 ## Chống gửi trùng (Idempotency-Key)
 
-POST `/api/expenses`, `/api/incomes`, `/api/transfers`, `/api/card-rollovers` bọc `withIdempotency` (`server/utils/idempotency.ts`). Không có header thì chạy như thường. Có header (8–100 ký tự `[A-Za-z0-9_-]`): lần đầu giữ chỗ PENDING rồi chạy; **chỉ lưu response thành công**, lỗi thì xóa khóa (sửa body gửi lại cùng khóa được). Gửi lại → trả đúng response cũ kèm `Idempotent-Replayed: true`; đang chạy → 409; cùng khóa khác body → 422; PENDING quá 2 phút coi như bỏ. Collection `idempotencyKeys`, TTL 24 giờ.
+POST `/api/expenses` (`expense.create`), `/api/incomes` (`income.create`), `/api/transfers` (`transfer.create`), `/api/card-rollovers` (`rollover.create`), `/api/planned-expenses` (`planned-expense.create`), `/api/monthly-reports` (`monthly-report.close`) bọc `withIdempotency` (`server/utils/idempotency.ts`). Không có header thì chạy như thường. Có header (8–100 ký tự `[A-Za-z0-9_-]`): lần đầu giữ chỗ PENDING rồi chạy; **chỉ lưu response thành công**, lỗi thì xóa khóa (sửa body gửi lại cùng khóa được). Gửi lại → trả đúng response cũ kèm `Idempotent-Replayed: true`; đang chạy → 409; cùng khóa khác body → 422; PENDING quá 2 phút coi như bỏ. Collection `idempotencyKeys`, TTL 24 giờ.
 
 MCP (`create_*`) dùng chung lõi `runIdempotent(key, route, body, handler)` với khóa lấy từ tham số `idempotencyKey` thay header ([mcp-write.md](mcp-write.md)).
 
-Client: `useIdempotencyKey` (`libs/hooks/`) trong các hook `useCreateExpense/Income/Transfer/CardRollover` — giữ một khóa tới khi tạo thành công rồi đổi khóa.
+Client: `useIdempotencyKey` (`libs/hooks/`) trong các hook tạo của `useExpenses`, `useIncomes`, `useTransfers`, `useCardRollovers`, `usePlannedExpenses`, `useMonthlyReports` (chốt tháng) — giữ một khóa tới khi tạo thành công rồi đổi khóa.
 
 ## Đầu vào
 
