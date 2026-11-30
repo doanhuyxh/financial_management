@@ -20,6 +20,7 @@ import { MENU_KEY } from "@/libs/constants/menuKey";
 import { useIsMobile } from "@/libs/hooks/use-mobile";
 import { cn } from "@/libs/shadcn/utils";
 import { formatMoney } from "@/libs/utils/formatMoney";
+import { getForecastAmount } from "@/libs/utils/plannedForecast";
 import { maskAccountNumber } from "@/libs/utils/maskAccountNumber";
 import { buildSourceHistoryUrl } from "@/libs/utils/sourceHistoryUrl";
 
@@ -36,13 +37,18 @@ function describeSource(record: ISourcesOfMoneyData) {
     return parts.join(" · ");
 }
 
-/** Phần đang giữ chỗ cho chi dự kiến (chưa trừ vào số dư/dư nợ). */
+/**
+ * Phần đang giữ chỗ cho chi dự kiến (chưa trừ vào số dư/dư nợ, không chặn chi tiêu) và số dư dự kiến
+ * sau các khoản đó. Âm = tới ngày sẽ thiếu tiền.
+ */
 function ReservedNote({ record }: { record: ISourcesOfMoneyData }) {
     const reserved = record.reservedAmount ?? 0;
     if (reserved <= 0) return null;
+    const forecast = getForecastAmount(record);
     return (
         <div className="money-value text-xs text-muted-foreground">
-            Giữ chỗ chi dự kiến {formatMoney(reserved)}
+            Giữ chỗ chi dự kiến {formatMoney(reserved)} · dự kiến còn{" "}
+            <span className={cn(forecast < 0 && "font-medium text-debt")}>{formatMoney(forecast)}</span>
         </div>
     );
 }

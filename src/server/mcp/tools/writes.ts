@@ -53,7 +53,7 @@ export function registerWriteTools(server: McpServer) {
             title: "Create expense",
             idempotencyRoute: "expense.create",
             description:
-                "Record money spent from a source (bank, cash, e-wallet or credit card). Decreases balance, or increases debt on a credit card (fails if over the credit limit). Resolve categoryId (kind EXPENSE) and sourceOfMoneyId with list_categories / list_sources_of_money first. Confirm amount, source and category with the user before calling. Returns the created expense.",
+                "Record money spent from a source (bank, cash, e-wallet or credit card). Decreases balance, or increases debt on a credit card (fails if over the credit limit). Resolve categoryId (kind EXPENSE) and sourceOfMoneyId with list_categories / list_sources_of_money first. Confirm amount, source and category with the user before calling. Returns the created expense. Money set aside for planned (future) expenses never blocks spending; if the result has `reservationWarning`, this expense ate into that money and a planned expense will be short — tell the user.",
             inputSchema: {
                 categoryId: objectIdSchema.describe("Expense category id (kind EXPENSE)"),
                 sourceOfMoneyId: objectIdSchema.describe("Source of money id"),

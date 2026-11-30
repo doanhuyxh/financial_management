@@ -18,6 +18,7 @@ Quyết định của user (06/11/2026): MCP chỉ đọc, ghi **chỉ** chi ti�
 | `create_income` | `IncomesService.createIncome` | `categoryId`, `sourceOfMoneyId`, `amount`, `note?`, `date?`, `time?` |
 
 - Annotations: `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: true`.
+- Giữ chỗ chi dự kiến không chặn `create_expense`; nếu khoản chi lấn vào tiền đang giữ, kết quả có `reservationWarning` (mô tả tool nhắc agent báo lại người dùng): [planned-expenses.md](planned-expenses.md).
 - zod chặn trước: id hex 24 ký tự, `amount` số nguyên dương, `note` ≤ 500 ký tự, `date` `YYYY-MM-DD`, `time` `HH:mm`. Mọi quy tắc nghiệp vụ (số dư/hạn mức, khóa sổ, `parseMoney`/`parseTransactionDate`, thu nhập không vào thẻ, rollback) **vẫn nằm trong service**, tool không viết lại. Lỗi service trả nguyên `message` cho agent (`isError`).
 - Ngày (`toTransactionDate`): không có `date`, hoặc `date` là hôm nay (giờ VN) mà không có `time` → để trống, service dùng thời điểm hiện tại; ngày khác không có giờ → 12:00 giờ VN; có `time` → đúng giờ đó (+07:00).
 

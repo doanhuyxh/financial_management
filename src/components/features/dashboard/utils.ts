@@ -507,7 +507,7 @@ export type AttentionTone = "debt" | "warn";
 export interface IAttentionItem {
     key: string;
     tone: AttentionTone;
-    icon: "due" | "fee" | "net-worth" | "rollover";
+    icon: "due" | "fee" | "net-worth" | "rollover" | "planned";
     title: string;
     description: string;
     /** Thẻ cần trả nợ: nút "Thanh toán" mở form chuyển tiền điền sẵn */
@@ -516,7 +516,25 @@ export interface IAttentionItem {
     rolloverCard?: { _id: string; estimatedFee: number };
     /** Hành trình đáo hạn đã mất ≥ 50% gốc: nút "Phân tích" mở trang Hành trình */
     journeyCard?: { _id: string };
+    /** Chi dự kiến sắp tới mà nguồn thiếu tiền: nút "Chuyển tiền vào" mở form chuyển tiền tới nguồn đó */
+    fundSource?: { _id: string; amount: number };
 }
+
+/** Chi dự kiến đang chờ mà nguồn không còn đủ tiền (giữ chỗ mềm, `libs/utils/plannedForecast.ts`). */
+export interface IPlannedShortfallItem {
+    plannedId: string;
+    /** Ghi chú hoặc tên danh mục */
+    name: string;
+    sourceId: string;
+    sourceName: string;
+    plannedAt: Dayjs;
+    /** Số ngày tới ngày dự kiến (âm = quá hạn chưa xác nhận) */
+    daysLeft: number;
+    shortfall: number;
+}
+
+/** Nhắc chi dự kiến thiếu tiền khi còn ≤ số ngày này (gồm cả khoản đã tới hạn chưa xác nhận) */
+const PLANNED_SHORTFALL_REMIND_DAYS = 7;
 
 /** Số mục tối đa trong hàng "Cần chú ý" */
 const MAX_ATTENTION_ITEMS = 4;
@@ -526,13 +544,16 @@ const ANNUAL_FEE_REMIND_DAYS = 30;
 const ROLLOVER_FEE_WARN_RATIO = 0.5;
 
 /**
- * Thứ tự ưu tiên: thẻ đến hạn ≤ 7 ngày (gần nhất trước) → phí sắp tính chưa đạt miễn → tài sản ròng âm.
+ * Thứ tự ưu tiên: thẻ đến hạn ≤ 7 ngày (gần nhất trước) → chi dự kiến ≤ 7 ngày đang thiếu tiền →
+ * hành trình đáo hạn phí ≥ 50% gốc → theo từng thẻ: phí quản lý / phí thường niên chưa đạt miễn
+ * → tài sản ròng âm (luôn giữ một chỗ).
  */
 export function buildAttentionItems(
     cards: ICreditCardOverviewItem[],
     netWorth: number,
     totalCreditDebt: number,
     cashTotal: number,
+    plannedShortfalls: IPlannedShortfallItem[] = [],
 ): IAttentionItem[] {
     const items: IAttentionItem[] = [];
 
@@ -550,6 +571,26 @@ export function buildAttentionItems(
             }`,
             payCard: { _id: card._id, amount: card.currentDebt },
             rolloverCard: rolloverFee != null ? { _id: card._id, estimatedFee: rolloverFee } : undefined,
+        });
+    }
+
+    // Chi dự kiến sắp tới / đến hạn mà nguồn thiếu tiền (sớm nhất trước)
+    for (const planned of [...plannedShortfalls]
+        .filter((item) => item.shortfall > 0 && item.daysLeft <= PLANNED_SHORTFALL_REMIND_DAYS)
+        .sort((a, b) => a.daysLeft - b.daysLeft)) {
+        const when =
+            planned.daysLeft < 0
+                ? "đã tới hạn"
+                : planned.daysLeft === 0
+                  ? "hôm nay"
+                  : `${planned.plannedAt.format("DD/MM")} · còn ${planned.daysLeft} ngày`;
+        items.push({
+            key: `planned-${planned.plannedId}`,
+            tone: planned.daysLeft <= DUE_URGENT_DAYS ? "debt" : "warn",
+            icon: "planned",
+            title: `${planned.name} ${when} đang thiếu ${formatVnd(planned.shortfall)}`,
+            description: `Chi dự kiến từ ${planned.sourceName}: số dư hiện có không đủ. Chuyển thêm tiền vào hoặc sửa / hủy khoản này.`,
+            fundSource: { _id: planned.sourceId, amount: planned.shortfall },
         });
     }
 

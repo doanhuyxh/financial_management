@@ -14,12 +14,15 @@ import {
 import { CardFeeType } from "@/libs/interfaces/expensesData";
 import { useCardRollover } from "@/libs/hooks/useCardRollover";
 import { useGetRolloverJourneys } from "@/libs/hooks/customHooks/useRolloverJourneys";
+import { useGetPlannedExpenses } from "@/libs/hooks/customHooks/usePlannedExpenses";
+import { buildPlannedShortfalls } from "@/libs/utils/plannedForecast";
 import { buildTransactionsUrl } from "@/libs/utils/transactionsUrl";
 import {
     buildAttentionItems,
     buildCreditCardFees,
     buildCreditCardsOverview,
     type ICreditCardFeeItem,
+    type IPlannedShortfallItem,
 } from "@/components/features/dashboard/utils";
 import { buildAssetsSummary } from "@/libs/utils/assetsSummary";
 import type { IDashboardContextProps } from "./type";
@@ -76,12 +79,44 @@ export default function DashboardContextProvider({
         () => creditCards.reduce((sum, item) => sum + Math.max(0, item.currentDebt), 0),
         [creditCards],
     );
+    // Chi dự kiến đang chờ mà nguồn thiếu tiền (giữ chỗ mềm): nhắc trong "Cần chú ý"
+    const { data: plannedData } = useGetPlannedExpenses();
+    const plannedShortfalls = useMemo((): IPlannedShortfallItem[] => {
+        const planned = plannedData?.data?.items ?? [];
+        if (!sources || planned.length === 0) return [];
+        const shortfalls = buildPlannedShortfalls(sources, planned);
+        const today = dayjs().startOf("day");
+        return planned.flatMap((item) => {
+            const shortfall = shortfalls.get(item._id);
+            if (!shortfall) return [];
+            const source = typeof item.sourceOfMoneyId === "string" ? null : item.sourceOfMoneyId;
+            const category = typeof item.categoryId === "string" ? null : item.categoryId;
+            const plannedAt = dayjs(item.plannedAt);
+            return [
+                {
+                    plannedId: item._id,
+                    name: item.note?.trim() || category?.name || "Chi dự kiến",
+                    sourceId: source?._id ?? String(item.sourceOfMoneyId),
+                    sourceName: source?.name ?? "nguồn tiền",
+                    plannedAt,
+                    daysLeft: plannedAt.startOf("day").diff(today, "day"),
+                    shortfall,
+                },
+            ];
+        });
+    }, [plannedData, sources]);
     const attentionItems = useMemo(
         () =>
             isSourcesLoading
                 ? []
-                : buildAttentionItems(creditCards, assets.netWorth, totalCreditDebt, assets.cashTotal),
-        [isSourcesLoading, creditCards, assets, totalCreditDebt],
+                : buildAttentionItems(
+                      creditCards,
+                      assets.netWorth,
+                      totalCreditDebt,
+                      assets.cashTotal,
+                      plannedShortfalls,
+                  ),
+        [isSourcesLoading, creditCards, assets, totalCreditDebt, plannedShortfalls],
     );
 
     const handleChangeMonth = useCallback((value: Dayjs | null) => {

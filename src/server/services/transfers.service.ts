@@ -28,9 +28,10 @@ import { parseTransactionDate } from "../utils/transactionDate";
 import { safeRollback } from "../utils/safeRollback";
 import { assertLedgerUnlocked } from "../utils/ledgerLock";
 import {
-    availableBalanceFilter,
-    availableCreditFilter,
+    getReservationWarning,
     insufficientMessage,
+    spendableBalanceFilter,
+    spendableCreditFilter,
 } from "../utils/reservation";
 import { recordTransactionAudit } from "../utils/transactionAudit";
 import {
@@ -107,19 +108,19 @@ async function debitSource(userId: string, source: SourceDoc, amount: number) {
             throw new Error("Vượt hạn mức tín dụng còn lại");
         }
 
-        // Tính cả phần đang giữ chỗ cho chi dự kiến (reservation.ts)
+        // Chỉ chặn theo hạn mức thật; giữ chỗ chi dự kiến không chặn (reservation.ts)
         const updated = await SourcesOfMoneyModel.findOneAndUpdate(
             {
                 _id: source._id,
                 userId,
                 type: SourcesOfMoneyType.CREDIT_CARD,
-                ...availableCreditFilter(amount),
+                ...spendableCreditFilter(amount),
             },
             { $inc: { "creditDetails.currentDebt": amount } },
             { returnDocument: "after" },
         );
         if (!updated) {
-            throw new Error(insufficientMessage(source, amount));
+            throw new Error(insufficientMessage(source));
         }
         return updated;
     }
@@ -129,13 +130,13 @@ async function debitSource(userId: string, source: SourceDoc, amount: number) {
             _id: source._id,
             userId,
             type: { $ne: SourcesOfMoneyType.CREDIT_CARD },
-            ...availableBalanceFilter(amount),
+            ...spendableBalanceFilter(amount),
         },
         { $inc: { balance: -amount } },
         { returnDocument: "after" },
     );
     if (!updated) {
-        throw new Error(insufficientMessage(source, amount));
+        throw new Error(insufficientMessage(source));
     }
     return updated;
 }
@@ -627,7 +628,12 @@ export class TransfersService {
 
         try {
             const populated = await createTransferRecord(user.userId, data);
-            return successResponse(populated, "Chuyển tiền thành công");
+            // Nguồn chuyển lấn vào tiền đang giữ cho chi dự kiến: vẫn ghi, kèm cảnh báo
+            const reservationWarning = await getReservationWarning(user.userId, data.fromSourceId);
+            return successResponse(
+                reservationWarning && populated ? { ...populated, reservationWarning } : populated,
+                "Chuyển tiền thành công",
+            );
         } catch (error: unknown) {
             const message =
                 error instanceof Error ? error.message : "Chuyển tiền thất bại";

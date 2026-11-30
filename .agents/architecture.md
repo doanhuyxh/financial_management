@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý tài chính cá nhân (tiếng Việt, VND). Frontend và API chung **một app Next.js 16**. Mỗi user chỉ thấy dữ liệu của chính mình: mọi query đều lọc theo `userId` lấy từ JWT.
 
-**Stack:** Next.js 16 (App Router) + React 19 (React Compiler), MongoDB/Mongoose, React Query, Redux Toolkit (chỉ cho auth/navigation), shadcn (radix-nova, Radix `radix-ui` + hiệu ứng CSS `tw-animate-css`; drawer dùng `vaul`) + sonner (không còn antd, không còn `motion`/Animate UI); biểu đồ cột tự vẽ bằng div (`common/bar-chart`, không thư viện biểu đồ), font hệ thống (không web font), `qrcode.react` cho mã VietQR, react-hook-form + zod, `@dnd-kit` cho kéo-thả.
+**Stack:** Next.js 16 (App Router) + React 19 (React Compiler), MongoDB/Mongoose, React Query, Redux Toolkit (chỉ cho auth/navigation), shadcn (radix-nova, Radix `radix-ui` + hiệu ứng CSS `tw-animate-css`; drawer dùng `vaul`) + sonner (không còn antd, không còn `motion`/Animate UI); biểu đồ cột tự vẽ bằng div (`common/bar-chart`, không thư viện biểu đồ), font **Be Vietnam Pro** tự host qua `next/font` (`src/app/layout.tsx`: latin + vietnamese, 400–700, `display: swap`, biến `--font-sans`; không gọi Google khi chạy), `qrcode.react` cho mã VietQR, react-hook-form + zod, `@dnd-kit` cho kéo-thả.
 
 ## Cây thư mục
 
@@ -44,7 +44,7 @@ App chỉ có một người dùng nên render như SPA React: server không SSR
 - `app/layout.tsx` không đọc cookie/headers → mọi trang là **static** (`○` khi `bun run build`), HTML build sẵn chỉ chứa màn loading.
 - Toàn bộ providers (React Query, Redux) và page nằm trong `ClientApp` (`components/providers/client-app`, `next/dynamic` với `ssr: false`) → chỉ render trên trình duyệt.
 - Theme: inline script trong `<head>` đọc cookie `theme`, gắn class `dark` và tạo thẻ meta `theme-color` trước lần paint đầu (`ThemeToggle` cập nhật cả hai); `useIsDarkMode` theo dõi class đó (sonner).
-- Màu: token CSS ở `src/app/globals.css` (họ slate, `--primary` xanh dương + màu nghĩa `--money-in/out`, `--debt`, `--warn`, `--credit` tím). Đây là nguồn duy nhất: mọi chỗ (cả biểu đồ `common/bar-chart`) dùng class Tailwind theo token; chỉ `brandColors.ts` chép hex `--card`, có test giữ khớp.
+- Màu: token CSS ở `src/app/globals.css`, bảng màu "Sổ chi tiêu ấm" (commit 47d614a): nền trung tính ấm (sáng `--background #f7f7f5` + thẻ trắng; tối `#151517` / thẻ `#1e1e21`), `--primary` indigo dịu `#5b5bd6`, màu nghĩa `--money-in` xanh lá, `--money-out` đỏ san hô, `--debt`, `--warn`, `--credit` tím. Đây là nguồn duy nhất: mọi chỗ (cả biểu đồ `common/bar-chart`) dùng class Tailwind theo token; chỉ `brandColors.ts` chép hex — `THEME_SURFACE` (= `--card` từng chế độ, test `theme-tokens.test.ts`) và `BOOT_COLORS` (= `--background`/`--primary` chế độ tối cho ảnh khởi động iOS, test `startup-images.test.ts`). Màu danh mục / nguồn trong biểu đồ: `CATEGORY_PALETTE` 8 màu + `CATEGORY_PALETTE_DARK` (`libs/utils/categoryColor.ts`, xem [business/categories.md](business/categories.md)).
 - Server chỉ làm 3 việc: trả file tĩnh, `proxy.ts` kiểm tra JWT, và `/api/*` (gồm `POST /api/mcp` cho agent ngoài, xác thực bằng token cá nhân thay cookie: [business/mcp.md](business/mcp.md)).
 - **Không** thêm `cookies()`/`headers()`/`await` dữ liệu vào layout/page: trang sẽ quay lại SSR động. Dữ liệu luôn lấy qua React Query.
 

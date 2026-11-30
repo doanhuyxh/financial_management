@@ -54,6 +54,8 @@ export interface IExpensesData {
     cardFeeType?: CardFeeType;
     createdAt?: string;
     updatedAt?: string;
+    /** Chỉ có trong response tạo/sửa: khoản này lấn vào tiền đang giữ cho chi dự kiến (số dư dự kiến âm) */
+    reservationWarning?: string;
 }
 
 /** Giá trị điền sẵn khi mở form tạo chi tiêu từ màn hình khác. */

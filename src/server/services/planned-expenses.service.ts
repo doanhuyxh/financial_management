@@ -24,8 +24,10 @@ import { assertLedgerUnlocked } from "../utils/ledgerLock";
 import { releaseOnSource, reserveOnSource } from "../utils/reservation";
 
 /**
- * Chi dự kiến: giữ chỗ tiền trên nguồn (`reservedAmount`), không đụng số dư/dư nợ và không thuộc
- * sổ cái. Chỉ thành chi tiêu khi người dùng bấm Xác nhận (từ ngày dự kiến trở đi); Hủy thì bỏ giữ chỗ.
+ * Chi dự kiến: giữ chỗ MỀM trên nguồn (`reservedAmount`), không đụng số dư/dư nợ và không thuộc
+ * sổ cái. Giữ chỗ không chặn gì (kể cả tạo khoản lớn hơn số dư hiện có): số dư dự kiến được phép âm,
+ * client hiện khoản nào thiếu tiền (`libs/utils/plannedForecast.ts`). Chỉ thành chi tiêu khi người dùng
+ * bấm Xác nhận (từ ngày dự kiến, cần đủ số dư / hạn mức thật); Hủy thì bỏ giữ chỗ.
  * Không dùng Mongo transaction: mỗi bước có bù trừ thủ công qua `safeRollback`, giữ nguyên thứ tự.
  */
 
