@@ -23,12 +23,25 @@ function applyTheme(theme: Theme) {
         })
 }
 
-export function ThemeToggle() {
+/** Theme đang dùng + hàm đổi (dùng chung cho nút trên header và mục trong menu mobile). */
+export function useThemeToggle() {
     const [currentTheme, setCurrentTheme] = useState<Theme>("light")
 
     useEffect(() => {
         setCurrentTheme(document.documentElement.classList.contains("dark") ? "dark" : "light")
     }, [])
+
+    const toggleTheme = () => {
+        const next = currentTheme === "dark" ? "light" : "dark"
+        applyTheme(next)
+        setCurrentTheme(next)
+    }
+
+    return { currentTheme, toggleTheme }
+}
+
+export function ThemeToggle() {
+    const { currentTheme, toggleTheme } = useThemeToggle()
 
     return (
         <Button
@@ -38,11 +51,7 @@ export function ThemeToggle() {
             aria-label={currentTheme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
             aria-pressed={currentTheme === "dark"}
             className="rounded-full border border-border/60 bg-background/80 shadow-sm backdrop-blur transition-transform hover:scale-105"
-            onClick={() => {
-                const next = currentTheme === "dark" ? "light" : "dark"
-                applyTheme(next)
-                setCurrentTheme(next)
-            }}
+            onClick={toggleTheme}
         >
             {currentTheme === "dark" ? <SunMedium /> : <MoonStar />}
         </Button>

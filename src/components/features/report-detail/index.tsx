@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import SectionCard from "@/components/common/section-card";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Printer, RefreshCw, Share2, TriangleAlert } from "lucide-react";
@@ -205,8 +206,7 @@ export default function ReportDetailComponent() {
 
             <MonthlyReportView snapshot={snapshot} />
 
-            <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 print:break-inside-avoid">
-                <h2 className="text-sm font-semibold">Ghi chú của tôi</h2>
+            <SectionCard title="Ghi chú của tôi" className="print:break-inside-avoid">
                 <Textarea
                     value={note}
                     maxLength={REPORT_NOTE_MAX_LENGTH}
@@ -230,7 +230,7 @@ export default function ReportDetailComponent() {
                 ) : (
                     <p className="text-xs text-muted-foreground print:hidden">Ghi chú được lưu cùng lúc khi chốt tháng.</p>
                 )}
-            </section>
+            </SectionCard>
 
             {report ? (
                 <ReportShareModal

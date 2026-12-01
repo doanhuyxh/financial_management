@@ -1,6 +1,7 @@
 "use client";
 
 import Money from "@/components/common/money";
+import SectionCard from "@/components/common/section-card";
 import BankLabel from "@/components/features/deposit-rate-compare/components/bank-label";
 import { useDepositRateCompareContext } from "@/components/features/deposit-rate-compare/context";
 import { formatRate } from "@/components/features/deposit-rate-compare/utils";
@@ -17,16 +18,15 @@ export default function RateBars() {
     if (rated.length === 0) return null;
 
     return (
-        <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
-            <div>
-                <h2 className="text-base font-semibold">
+        <SectionCard
+            title={
+                <>
                     Tiền lãi nhận được ·{" "}
                     <span className="money-value">{formatMoney(scenario.amount)}</span> · {scenario.termMonths} tháng
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                    Thanh dài hơn = nhận nhiều lãi hơn · theo lãi suất niêm yết
-                </p>
-            </div>
+                </>
+            }
+            description="Thanh dài hơn = nhận nhiều lãi hơn · theo lãi suất niêm yết"
+        >
             <ul className="flex flex-col gap-3">
                 {rated.map((row, index) => (
                     <li
@@ -60,6 +60,6 @@ export default function RateBars() {
                     Không có kỳ hạn {scenario.termMonths} tháng: {missing.join(", ")}.
                 </p>
             ) : null}
-        </section>
+        </SectionCard>
     );
 }

@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import dayjs from "dayjs";
-import { ArrowLeftRight, CalendarClock } from "lucide-react";
+import { CalendarClock } from "lucide-react";
 import type { IActionMenuItem } from "@/components/common/action-menu";
 import Money from "@/components/common/money";
 import Tag from "@/components/common/tag";
@@ -13,7 +13,6 @@ import { useExpensesContext } from "@/components/features/expenses/context";
 import { getExpenseCategory, getExpenseSource } from "@/components/features/expenses/utils";
 import { getCategoryColor } from "@/libs/utils/categoryColor";
 import { useIsDarkMode } from "@/libs/hooks/useIsDarkMode";
-import { formatDate } from "@/libs/utils/formatDate";
 import type { IPlannedExpensesData } from "@/libs/interfaces/plannedExpensesData";
 import { useGetSourcesOfMoney } from "@/libs/hooks/customHooks/useSourcesOfMoney";
 import { buildPlannedShortfalls } from "@/libs/utils/plannedForecast";
@@ -68,8 +67,12 @@ export default function PlannedExpensesPanel() {
             <header className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
                 <CalendarClock className="size-4 text-muted-foreground" />
                 <h2 className="text-sm font-semibold">Chi dự kiến</h2>
-                {dueCount > 0 ? <Tag color="warning">{dueCount} khoản đến hạn</Tag> : null}
-                {shortCount > 0 ? <Tag color="error">{shortCount} khoản thiếu tiền</Tag> : null}
+                {/* Plan 25 P9: một badge tổng hợp mức cao nhất (thiếu tiền > đến hạn) */}
+                {shortCount > 0 ? (
+                    <Tag tone="danger">{shortCount} khoản thiếu tiền</Tag>
+                ) : dueCount > 0 ? (
+                    <Tag tone="warn">{dueCount} khoản đến hạn</Tag>
+                ) : null}
                 <span className="ml-auto text-sm text-muted-foreground">
                     Đang giữ chỗ <Money value={total} kind="out" />
                 </span>
@@ -88,62 +91,53 @@ export default function PlannedExpensesPanel() {
                                 <TransactionRow
                                     color={getCategoryColor(category?._id, category?.color, isDark)}
                                     icon={category?.icon || name.charAt(0).toUpperCase()}
+                                    // Plan 25 P9: dòng chỉ còn tối đa 1 badge (thiếu tiền); ngày đến hạn là chữ màu cảnh báo
                                     title={
                                         <>
                                             <span className="truncate">{name}</span>
-                                            <Tag color={due ? "warning" : "default"}>
-                                                {due ? "Đến hạn" : formatDate(record.plannedAt)}
-                                            </Tag>
                                             {shortfall > 0 ? (
-                                                <Tag color="error">
+                                                <Tag tone="danger">
                                                     <span className="money-value">Thiếu {formatMoney(shortfall)}</span>
                                                 </Tag>
                                             ) : null}
                                         </>
                                     }
                                     subtitle={
-                                        [
-                                            due ? formatDate(record.plannedAt) : null,
-                                            source?.name,
-                                            record.note,
-                                        ]
-                                            .filter(Boolean)
-                                            .join(" · ") || "—"
+                                        <>
+                                            <span className={due ? "font-medium text-warn" : undefined}>
+                                                {/* Ngày ngắn DD/MM để không bị cắt trên mobile */}
+                                                {due ? "Đến hạn " : ""}
+                                                {dayjs(record.plannedAt).format("DD/MM")}
+                                            </span>
+                                            {[source?.name, record.note].filter(Boolean).map((part) => ` · ${part}`).join("")}
+                                        </>
                                     }
                                     columns={[source?.name, record.note]}
                                     amount={<Money value={-record.amount} kind="out" signed />}
                                     onClick={() => openEditPlanned(record)}
-                                    actions={ROW_ACTIONS}
-                                    onAction={(key) =>
-                                        key === "edit"
-                                            ? openEditPlanned(record)
-                                            : handleCancelPlanned(record)
+                                    actions={
+                                        shortfall > 0
+                                            ? [{ key: "fund", label: "Chuyển tiền vào" }, ...ROW_ACTIONS]
+                                            : ROW_ACTIONS
                                     }
+                                    onAction={(key) => {
+                                        if (key === "fund") fundSource(record, shortfall);
+                                        else if (key === "edit") openEditPlanned(record);
+                                        else handleCancelPlanned(record);
+                                    }}
                                 />
                             </div>
-                            {shortfall > 0 || due ? (
-                                <div className="mb-2.5 flex gap-2 self-end sm:mb-0 sm:self-auto">
-                                    {shortfall > 0 ? (
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() => fundSource(record, shortfall)}
-                                        >
-                                            <ArrowLeftRight data-icon="inline-start" />
-                                            Chuyển tiền vào
-                                        </Button>
-                                    ) : null}
-                                    {due ? (
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant={shortfall > 0 ? "outline" : "default"}
-                                            onClick={() => handleConfirmPlanned(record)}
-                                        >
-                                            Xác nhận
-                                        </Button>
-                                    ) : null}
+                            {due ? (
+                                // "Chuyển tiền vào" nằm trong menu "⋯" của dòng; ngoài chỉ còn Xác nhận
+                                <div className="mb-2.5 flex self-end sm:mb-0 sm:self-auto">
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant={shortfall > 0 ? "outline" : "default"}
+                                        onClick={() => handleConfirmPlanned(record)}
+                                    >
+                                        Xác nhận
+                                    </Button>
                                 </div>
                             ) : null}
                         </div>

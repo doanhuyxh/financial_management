@@ -6,6 +6,7 @@ import { sidebarConfig } from "@/components/layout/navigation-config"
 import { NavMain } from "@/components/shadcn/nav-main"
 import { NavUser } from "@/components/shadcn/nav-user"
 import { ProjectIdentity } from "@/components/shadcn/project-indentity"
+import SidebarQuickSettings from "@/components/layout/sidebar-quick-settings"
 import {
   Sidebar,
   SidebarContent,
@@ -23,6 +24,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={sidebarConfig.navMain} />
       </SidebarContent>
       <SidebarFooter>
+        <SidebarQuickSettings />
         <NavUser />
       </SidebarFooter>
       <SidebarRail />

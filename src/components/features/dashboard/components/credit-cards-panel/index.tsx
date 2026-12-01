@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import SectionCard from "@/components/common/section-card";
 import Link from "next/link";
-import { ArrowLeftRight, ArrowRight, ChevronDown, RefreshCw } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, ChevronDown, Ellipsis, RefreshCw } from "lucide-react";
+import ActionMenu, { type IActionMenuItem } from "@/components/common/action-menu";
+import { useIsMobile } from "@/libs/hooks/use-mobile";
 import Money from "@/components/common/money";
 import VisibilitySettings from "@/components/common/visibility-settings";
 import { Button } from "@/components/shadcn/ui/button";
@@ -89,6 +92,39 @@ function CardRow({
     const debtKind = isDebtAlert(card, usedPercent) ? "debt" : "neutral";
     // Plan 21 G: "Trả nợ" chỉ là nút đặc khi sắp tới hạn; còn lại nút viền
     const payUrgent = card.status === "today" || card.status === "urgent" || card.status === "soon";
+    const isMobile = useIsMobile();
+
+    // Mobile (plan 25 P6): chỉ "Trả nợ" khi sắp tới hạn là nút lộ ra; còn lại vào menu "⋯"
+    const menuItems: IActionMenuItem[] = [
+        ...(hasDebt && !payUrgent
+            ? [{ key: "pay", label: "Trả nợ", icon: <ArrowLeftRight /> }]
+            : []),
+        ...(hasDebt ? [{ key: "rollover", label: "Ghi đáo hạn", icon: <RefreshCw /> }] : []),
+        ...(card.fee
+            ? [{ key: "fee", label: expanded ? "Ẩn chi tiết phí" : "Xem chi tiết phí", icon: <ChevronDown /> }]
+            : []),
+    ];
+    const handleMenu = (key: string) => {
+        if (key === "pay") handlePayCard(card._id, card.currentDebt);
+        else if (key === "rollover") openRollover(card._id);
+        else if (key === "fee") onToggle();
+    };
+    const mobileActions = isMobile ? (
+        <div className="flex shrink-0 items-center gap-1">
+            {hasDebt && payUrgent ? (
+                <Button type="button" size="sm" onClick={() => handlePayCard(card._id, card.currentDebt)}>
+                    Trả nợ
+                </Button>
+            ) : null}
+            {menuItems.length > 0 ? (
+                <ActionMenu items={menuItems} onClick={handleMenu}>
+                    <Button type="button" variant="ghost" size="icon-sm" aria-label={`Thao tác thẻ ${card.name}`}>
+                        <Ellipsis />
+                    </Button>
+                </ActionMenu>
+            ) : null}
+        </div>
+    ) : null;
 
     return (
         <li className="border-t border-border py-3 first:border-t-0">
@@ -114,6 +150,7 @@ function CardRow({
                             )}
                         </p>
                     </div>
+                    {mobileActions}
                 </div>
 
                 {/* Dư nợ / hạn mức */}
@@ -154,7 +191,7 @@ function CardRow({
                     ) : null}
                 </div>
 
-                <div className="flex items-center gap-2 md:justify-end">
+                <div className={cn("flex items-center gap-2 md:justify-end", isMobile && "hidden")}>
                     {hasDebt ? (
                         <>
                             <Button
@@ -211,6 +248,8 @@ function CardRow({
 export default function CreditCardsPanel() {
     const { creditCards, isSourcesLoading } = useDashboardContext();
     const [expandedIds, setExpandedIds] = useState<string[]>([]);
+    const [showAll, setShowAll] = useState(false);
+    const isMobile = useIsMobile();
     const [hiddenKeys, setHiddenKeys] = useLocalStorage<string[]>(
         configLocalStorageKey.DASHBOARD_CARD_FEE_HIDDEN_COLUMNS,
         [],
@@ -218,21 +257,23 @@ export default function CreditCardsPanel() {
 
     if (!isSourcesLoading && creditCards.length === 0) return null;
 
+    // Mobile (plan 25 P6): 3 thẻ đầu (thẻ còn nợ đã xếp trước), còn lại bấm "Xem tất cả"
+    const MOBILE_LIMIT = 3;
+    const visibleCards = isMobile && !showAll ? creditCards.slice(0, MOBILE_LIMIT) : creditCards;
+    const hiddenCount = creditCards.length - visibleCards.length;
+
     const toggle = (id: string) =>
         setExpandedIds((prev) =>
             prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
         );
 
     return (
-        <section className="rounded-xl border border-border bg-card p-4">
-            <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h2 className="text-base font-semibold">Thẻ tín dụng</h2>
-                    <p className="text-xs text-muted-foreground">
-                        Dư nợ, hạn trả và phí sắp tới · thẻ còn nợ lên trước
-                    </p>
-                </div>
-                <div className="flex items-center gap-2">
+        <SectionCard
+            title="Thẻ tín dụng"
+            description="Dư nợ, hạn trả và phí sắp tới · thẻ còn nợ lên trước"
+            contentClassName="gap-0"
+            action={
+                <>
                     <VisibilitySettings
                         options={FEE_SECTIONS}
                         hiddenKeys={hiddenKeys}
@@ -246,8 +287,9 @@ export default function CreditCardsPanel() {
                             <ArrowRight data-icon="inline-end" />
                         </Link>
                     </Button>
-                </div>
-            </div>
+                </>
+            }
+        >
 
             <div
                 className={cn(
@@ -266,7 +308,7 @@ export default function CreditCardsPanel() {
                 <ParagraphSkeleton rows={3} />
             ) : (
                 <ul>
-                    {creditCards.map((card) => (
+                    {visibleCards.map((card) => (
                         <CardRow
                             key={card._id}
                             card={card}
@@ -277,6 +319,17 @@ export default function CreditCardsPanel() {
                     ))}
                 </ul>
             )}
-        </section>
+            {isMobile && creditCards.length > MOBILE_LIMIT ? (
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="mt-1 w-full text-muted-foreground"
+                    onClick={() => setShowAll((value) => !value)}
+                >
+                    {showAll ? "Thu gọn" : `Xem tất cả ${creditCards.length} thẻ (+${hiddenCount})`}
+                </Button>
+            ) : null}
+        </SectionCard>
     );
 }

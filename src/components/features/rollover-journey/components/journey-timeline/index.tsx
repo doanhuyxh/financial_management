@@ -1,6 +1,7 @@
 "use client";
 
 import { useRolloverJourneyContext } from "@/components/features/rollover-journey/context";
+import SectionCard from "@/components/common/section-card";
 import type { JourneyEventKind } from "@/components/features/rollover-journey/utils";
 import { cn } from "@/libs/shadcn/utils";
 import { formatMoney } from "@/libs/utils/formatMoney";
@@ -20,11 +21,10 @@ export default function JourneyTimeline() {
     if (!computed) return null;
 
     return (
-        <section className="rounded-xl border border-border bg-card p-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold">Dòng thời gian</span>
-                <span className="text-xs text-muted-foreground">Mỗi lần đáo là một mốc; khoản tự trả và điểm cảnh báo cũng được ghi</span>
-            </div>
+        <SectionCard
+            title="Dòng thời gian"
+            description="Mỗi lần đáo là một mốc; khoản tự trả và điểm cảnh báo cũng được ghi"
+        >
             <ul className="relative ml-2 border-l-2 border-border pl-5">
                 {computed.events.map((event) => (
                     <li key={event.key} className={cn("relative pb-4 last:pb-0", event.kind === "projected" || event.kind === "more" ? "opacity-60" : undefined)}>
@@ -55,6 +55,6 @@ export default function JourneyTimeline() {
                     </li>
                 ))}
             </ul>
-        </section>
+        </SectionCard>
     );
 }

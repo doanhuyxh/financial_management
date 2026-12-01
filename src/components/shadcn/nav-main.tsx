@@ -9,6 +9,7 @@ import {
 } from "@/components/shadcn/ui/collapsible"
 import {
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -26,6 +27,7 @@ export function NavMain({
 }: {
   items: {
     title: string
+    group?: string
     url: string
     icon?: React.ReactNode
     isActive?: boolean
@@ -56,10 +58,15 @@ export function NavMain({
     }
   }
 
-  return (
-    <SidebarGroup>
-      <SidebarMenu>
-        {items.map((item) => {
+  // Gom mục liền nhau cùng `group` thành một SidebarGroup có nhãn (plan 25 P11)
+  const groups: { label?: string; items: typeof items }[] = []
+  for (const item of items) {
+    const last = groups[groups.length - 1]
+    if (last && last.label === item.group) last.items.push(item)
+    else groups.push({ label: item.group, items: [item] })
+  }
+
+  const renderItem = (item: (typeof items)[number]) => {
           const hasSubItems = Boolean(item.items?.length)
           const hasActiveSubItem = Boolean(item.items?.some((subItem) => isPathActive(subItem.url)))
           const hasActiveChildPage = Boolean(item.childPages?.some((page) => isPathActive(page.url)))
@@ -109,8 +116,16 @@ export function NavMain({
               </SidebarMenuItem>
             </Collapsible>
           )
-        })}
-      </SidebarMenu>
-    </SidebarGroup>
+  }
+
+  return (
+    <>
+      {groups.map((group, index) => (
+        <SidebarGroup key={group.label ?? index} className={index > 0 ? "pt-0" : undefined}>
+          {group.label ? <SidebarGroupLabel>{group.label}</SidebarGroupLabel> : null}
+          <SidebarMenu>{group.items.map(renderItem)}</SidebarMenu>
+        </SidebarGroup>
+      ))}
+    </>
   )
 }

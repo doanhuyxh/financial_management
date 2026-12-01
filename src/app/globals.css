@@ -171,6 +171,27 @@
 }
 
 /*
+ * Thang chữ dùng chung (plan 25 giai đoạn 2): text-display (số tiền lớn), text-title (tiêu đề trang / khối, 16px),
+ * text-body (nội dung), text-label (nhãn, tab), text-caption (chữ phụ nhỏ). Mỗi bậc có sẵn line-height;
+ * display/title có sẵn độ đậm. Code mới dùng 5 bậc này thay cho text-xs…text-2xl tùy chỗ.
+ */
+@theme {
+    --text-display: 1.75rem;
+    --text-display--line-height: 2.125rem;
+    --text-display--font-weight: 700;
+    --text-display--letter-spacing: -0.01em;
+    --text-title: 1rem;
+    --text-title--line-height: 1.5rem;
+    --text-title--font-weight: 600;
+    --text-body: 0.9375rem;
+    --text-body--line-height: 1.375rem;
+    --text-label: 0.8125rem;
+    --text-label--line-height: 1.125rem;
+    --text-caption: 0.75rem;
+    --text-caption--line-height: 1rem;
+}
+
+/*
  * Link trong sidebar: giữ màu chữ sidebar và chỉ đổi sang màu nhấn khi rê chuột,
  * để mục chưa chọn không trùng màu với mục đang chọn.
  */

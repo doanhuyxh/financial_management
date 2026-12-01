@@ -1,6 +1,7 @@
 "use client";
 
 import Money from "@/components/common/money";
+import SectionCard from "@/components/common/section-card";
 import { useRolloverJourneyContext } from "@/components/features/rollover-journey/context";
 import { formatMoney } from "@/libs/utils/formatMoney";
 
@@ -13,8 +14,7 @@ export default function JourneySidePanels() {
     return (
         <div className="flex flex-col gap-4">
             {c.isOpen ? (
-                <section className="rounded-xl border border-border bg-card p-4">
-                    <p className="mb-2 font-semibold">Nếu giữ nhịp hiện tại</p>
+                <SectionCard title="Nếu giữ nhịp hiện tại">
                     <div className="grid grid-cols-3 gap-2 text-sm">
                         <div className="rounded-lg border border-border px-3 py-2"><p className="text-xs text-muted-foreground">Còn</p><p className="font-bold">{c.projection?.debtFreePeriod ? `${c.projection.debtFreePeriod} kỳ` : "∞"}</p></div>
                         <div className="rounded-lg border border-border px-3 py-2"><p className="text-xs text-muted-foreground">Phí sẽ mất thêm</p><p className="font-bold"><Money value={c.projection?.debtFreePeriod ? c.projection.totalFee - c.totalFee : null} kind="fee" /></p></div>
@@ -23,11 +23,10 @@ export default function JourneySidePanels() {
                     <p className="mt-2 text-xs text-muted-foreground">
                         Nhịp = trung bình tự trả 3 kỳ gần nhất ({formatMoney(c.avgPayment)}), phí {c.feePercent.toFixed(2)}%/lần, chu kỳ {c.cycleDays} ngày. Bấm &quot;Mô phỏng&quot; để đổi giả định.
                     </p>
-                </section>
+                </SectionCard>
             ) : null}
             {c.faster.length > 0 ? (
-                <section className="rounded-xl border border-border bg-card p-4">
-                    <p className="mb-2 font-semibold">Để sạch nợ sớm hơn</p>
+                <SectionCard title="Để sạch nợ sớm hơn">
                     <table className="w-full text-xs tabular-nums">
                         <tbody>
                             {c.faster.map((item) => (
@@ -39,7 +38,7 @@ export default function JourneySidePanels() {
                             ))}
                         </tbody>
                     </table>
-                </section>
+                </SectionCard>
             ) : null}
             <section className="rounded-xl border border-dashed border-border bg-muted p-3 text-xs text-muted-foreground">
                 <p className="mb-1 font-semibold text-foreground">Khi hành trình kết thúc</p>

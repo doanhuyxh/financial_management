@@ -1,6 +1,7 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
+import SectionCard from "@/components/common/section-card";
 import DebouncedNumberInput from "@/components/common/input/DebouncedNumberInput";
 import { Button } from "@/components/shadcn/ui/button";
 import { useCreditCardCompareContext } from "@/components/features/credit-card-compare/context";
@@ -22,19 +23,16 @@ export default function ScenarioForm() {
         useCreditCardCompareContext();
 
     return (
-        <div className="rounded-xl border border-border bg-card p-4">
-            <div className="mb-3 flex items-start justify-between gap-2">
-                <div>
-                    <h2 className="text-base font-semibold">Cách bạn dùng thẻ</h2>
-                    <p className="text-xs text-muted-foreground">
-                        Phí được quy ra số tiền theo các con số này; giữ lại cho lần sau.
-                    </p>
-                </div>
+        <SectionCard
+            title="Cách bạn dùng thẻ"
+            description="Phí được quy ra số tiền theo các con số này; giữ lại cho lần sau."
+            action={
                 <Button type="button" variant="outline" size="sm" onClick={handleResetScenario}>
                     <RotateCcw data-icon="inline-start" />
                     Mặc định
                 </Button>
-            </div>
+            }
+        >
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {FIELDS.map((field) => (
                     <label key={field.key} className="flex flex-col gap-1 text-sm">
@@ -51,6 +49,6 @@ export default function ScenarioForm() {
                     </label>
                 ))}
             </div>
-        </div>
+        </SectionCard>
     );
 }

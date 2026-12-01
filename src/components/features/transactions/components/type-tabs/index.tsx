@@ -58,8 +58,8 @@ export default function TypeTabs() {
                         aria-selected={active}
                         onClick={() => !active && router.replace(buildTransactionsUrl(tab.value))}
                         className={cn(
-                            // Mobile: icon trên chữ để 3 tab không bị cắt chữ; từ sm nằm ngang
-                            "flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[13px] font-semibold transition-colors sm:min-w-40 sm:flex-row sm:justify-start sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm",
+                            // Mobile (plan 25 P7): 1 hàng cao 44px, icon nhỏ cạnh chữ; từ sm là tab lớn có ô icon
+                            "flex h-11 min-w-0 cursor-pointer flex-row items-center justify-center gap-1.5 rounded-xl border px-1.5 text-[13px] font-semibold transition-colors sm:h-auto sm:min-w-40 sm:justify-start sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm",
                             active
                                 ? tab.activeClass
                                 : "border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground",
@@ -68,8 +68,11 @@ export default function TypeTabs() {
                         <span
                             aria-hidden
                             className={cn(
-                                "flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors",
+                                "flex shrink-0 items-center justify-center transition-colors sm:size-7 sm:rounded-lg",
                                 active ? tab.iconClass : "bg-muted text-muted-foreground",
+                                // Mobile: chỉ icon, màu theo chữ của tab (bỏ ô nền); máy < 390px ẩn icon để
+                                // "Chuyển tiền" không bị cắt chữ
+                                "max-sm:bg-transparent! max-sm:text-current! max-[389px]:hidden",
                             )}
                         >
                             <Icon className="size-4" />

@@ -1,13 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { ArrowDownLeft, ArrowUpRight, PiggyBank, Scale } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, PiggyBank, Scale } from "lucide-react";
+import { Button } from "@/components/shadcn/ui/button";
 import DatePicker from "@/components/common/date-picker";
 import Tag from "@/components/common/tag";
 import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Spinner } from "@/components/shadcn/ui/spinner";
 import { useDashboardContext } from "@/components/features/dashboard/context";
-import StatTile from "@/components/features/dashboard/components/stat-tile";
+import StatTile from "@/components/common/stat-tile";
 import ChangeText from "@/components/features/dashboard/components/month-summary/components/change-text";
 import { formatMoney, formatPercent } from "@/libs/utils/formatMoney";
 
@@ -71,13 +72,25 @@ export default function MonthSummary() {
 
     return (
         <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                    <h2 className="text-base font-semibold">Tháng {monthValue.format("MM/YYYY")}</h2>
-                    <p className="text-xs text-muted-foreground">{subtitle || " "}</p>
+            {/*
+             * Plan 25 P4: đổi tháng bằng ‹ › (ô chọn tháng ở giữa để nhảy xa), không viền hồng.
+             * Mobile: hàng đổi tháng thay cho tiêu đề (tiêu đề chỉ còn cho trình đọc màn hình).
+             */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                <div className="order-2 min-w-0 sm:order-1">
+                    <h2 className="max-sm:sr-only text-title">Tháng {monthValue.format("MM/YYYY")}</h2>
+                    <p className="text-caption text-muted-foreground">{subtitle || " "}</p>
                 </div>
-                <div className="flex w-full items-center gap-2 sm:w-auto">
-                    {isLoading || isCashflowLoading ? <Spinner className="shrink-0 text-primary" /> : null}
+                <div className="order-1 flex w-full items-center gap-1.5 sm:order-2 sm:w-auto">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        aria-label="Tháng trước"
+                        onClick={() => handleChangeMonth(monthValue.subtract(1, "month"))}
+                    >
+                        <ChevronLeft />
+                    </Button>
                     <DatePicker
                         picker="month"
                         value={monthValue}
@@ -85,8 +98,18 @@ export default function MonthSummary() {
                         format="MM/YYYY"
                         allowClear={false}
                         aria-label="Chọn tháng"
-                        className="flex-1 border-primary/50 font-medium sm:w-32 sm:flex-none"
+                        className="flex-1 font-semibold sm:w-28 sm:flex-none max-sm:[&>span]:text-center"
                     />
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        aria-label="Tháng sau"
+                        onClick={() => handleChangeMonth(monthValue.add(1, "month"))}
+                    >
+                        <ChevronRight />
+                    </Button>
+                    {isLoading || isCashflowLoading ? <Spinner className="shrink-0 text-primary" /> : null}
                 </div>
             </div>
 

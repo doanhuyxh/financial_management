@@ -30,7 +30,8 @@ export default function TransactionSummaryStrip({
     return (
         <div
             className={cn(
-                "flex flex-wrap items-baseline gap-x-5 gap-y-1 rounded-xl border border-border bg-card px-4 py-3",
+                // Mobile (plan 25 P8): một dòng chữ phụ, không khung thẻ; từ md là dải có khung
+                "flex flex-wrap items-baseline gap-x-4 gap-y-0.5 px-1 md:gap-x-5 md:gap-y-1 md:rounded-xl md:border md:border-border md:bg-card md:px-4 md:py-3",
                 className,
             )}
         >
@@ -42,7 +43,7 @@ export default function TransactionSummaryStrip({
                 value={signedValue}
                 kind={kind}
                 signed={kind === "out" || kind === "in"}
-                className="text-lg font-bold"
+                className="text-base font-bold md:text-lg"
             />
             {summary.totalFee ? (
                 <span className="text-xs text-muted-foreground">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import SectionCard from "@/components/common/section-card";
 import BarList, { type IBarRow } from "@/components/common/bar-list";
 import EmptyState from "@/components/common/empty-state";
 import ParagraphSkeleton from "@/components/common/paragraph-skeleton";
@@ -139,13 +140,11 @@ export default function CashflowPanel() {
     }
 
     return (
-        <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <h2 className="text-base font-semibold">{header[tab].title}</h2>
-                    <p className="text-xs text-muted-foreground">{header[tab].subtitle}</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
+        <SectionCard
+            title={header[tab].title}
+            description={header[tab].subtitle}
+            action={
+                <>
                     {tab === "day" ? <Legend /> : null}
                     <Segmented<PanelTab>
                         variant="primary"
@@ -154,9 +153,10 @@ export default function CashflowPanel() {
                         onChange={setTab}
                         options={TAB_OPTIONS}
                     />
-                </div>
-            </div>
+                </>
+            }
+        >
             <div className="min-h-72">{content}</div>
-        </section>
+        </SectionCard>
     );
 }
