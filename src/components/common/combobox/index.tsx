@@ -88,7 +88,9 @@ export default function Combobox<V extends string = string>({
     );
 
     return (
-        <Popover open={open} onOpenChange={setOpen}>
+        // modal: danh sách portal ra ngoài Dialog/Drawer nên bị khóa cuộn của chúng chặn wheel/touch;
+        // Popover modal tự khóa cuộn riêng (lớp trên cùng) và cho phép cuộn bên trong danh sách.
+        <Popover open={open} onOpenChange={setOpen} modal>
             <PopoverTrigger asChild>
                 <button
                     type="button"
@@ -133,6 +135,8 @@ export default function Combobox<V extends string = string>({
             </PopoverTrigger>
             <PopoverContent
                 align="start"
+                // Vuốt trong danh sách không kéo Drawer (vaul) trên mobile
+                data-vaul-no-drag
                 className={cn("p-0", popupMatchWidth ? "w-(--radix-popover-trigger-width)" : "w-auto min-w-48")}
             >
                 <Command>
