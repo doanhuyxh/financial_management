@@ -1,6 +1,7 @@
 "use client";
 
 import dayjs from "dayjs";
+import SectionCard from "@/components/common/section-card";
 import Money from "@/components/common/money";
 import { useRolloverJourneyContext } from "@/components/features/rollover-journey/context";
 import {
@@ -15,8 +16,7 @@ export default function JourneysTable() {
     if (journeys.length === 0) return null;
 
     return (
-        <section className="rounded-xl border border-border bg-card p-4">
-            <p className="mb-2 font-semibold">Danh sách hành trình</p>
+        <SectionCard title="Danh sách hành trình">
             <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                     <thead className="text-muted-foreground">
@@ -70,6 +70,6 @@ export default function JourneysTable() {
                     </tbody>
                 </table>
             </div>
-        </section>
+        </SectionCard>
     );
 }

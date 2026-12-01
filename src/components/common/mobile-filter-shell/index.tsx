@@ -146,7 +146,7 @@ export default function MobileFilterShell({
                             <Button
                                 type="button"
                                 variant="outline"
-                                className="w-full"
+                                className="min-w-0 flex-1"
                                 onClick={() => {
                                     onClearFilters?.();
                                     setOpen(false);
@@ -154,7 +154,7 @@ export default function MobileFilterShell({
                             >
                                 Xoá lọc
                             </Button>
-                            <Button type="button" className="w-full" onClick={() => setOpen(false)}>
+                            <Button type="button" className="min-w-0 flex-1" onClick={() => setOpen(false)}>
                                 Áp dụng
                             </Button>
                         </DrawerFooter>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Dayjs } from "dayjs";
+import SectionCard from "@/components/common/section-card";
 import BarList, { type IBarRow } from "@/components/common/bar-list";
 import EmptyState from "@/components/common/empty-state";
 import Money, { type MoneyKind } from "@/components/common/money";
@@ -90,8 +91,7 @@ export default function TransactionInsights({
                 </dl>
             </section>
 
-            <section className="rounded-xl border border-border bg-card p-4">
-                <h3 className="mb-3 text-sm font-semibold">{breakdownTitle}</h3>
+            <SectionCard title={breakdownTitle}>
                 {loading && !breakdown ? (
                     <div className="flex flex-col gap-3">
                         {Array.from({ length: BREAKDOWN_SKELETON_ROWS }, (_, index) => (
@@ -109,7 +109,7 @@ export default function TransactionInsights({
                 ) : (
                     <EmptyState description="Chưa có dữ liệu" />
                 )}
-            </section>
+            </SectionCard>
         </aside>
     );
 }

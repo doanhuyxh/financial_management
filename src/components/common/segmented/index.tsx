@@ -61,7 +61,7 @@ export default function Segmented<V extends string>({
                         variant === "primary"
                             ? "font-medium data-[state=on]:bg-primary-soft data-[state=on]:text-accent-text data-[state=on]:hover:bg-primary-soft data-[state=on]:hover:text-accent-text"
                             : "data-[state=on]:bg-card data-[state=on]:text-foreground",
-                        size === "small" ? "h-6 px-2 text-xs" : "h-7 px-3 text-sm",
+                        size === "small" ? "h-6 pointer-coarse:h-8 px-2 text-xs" : "h-7 pointer-coarse:h-9 px-3 text-sm",
                         block && "flex-1",
                     )}
                 >

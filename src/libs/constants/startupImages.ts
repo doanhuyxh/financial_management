@@ -22,7 +22,7 @@ export const STARTUP_DEVICES = [
 export type IStartupDevice = (typeof STARTUP_DEVICES)[number];
 
 /** Đổi ảnh thì tăng số: file được cache 1 năm (next.config.ts). */
-const STARTUP_VERSION = 1;
+const STARTUP_VERSION = 2;
 
 /** Đường dẫn trong `public/`; thư mục `startup/` được `proxy.ts` cho qua không cần đăng nhập. */
 export function startupImagePath(device: IStartupDevice) {

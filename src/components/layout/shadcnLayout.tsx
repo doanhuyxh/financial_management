@@ -51,9 +51,14 @@ export default function ShadcnLayout({
               <Suspense fallback={null}>
                 <QuickAddButton />
               </Suspense>
-              <RefreshButton />
+              {/* Mobile: header chỉ giữ nút ẩn số dư; Làm mới + Theme nằm ở chân menu "Thêm" (plan 25 P1) */}
+              <div className="hidden items-center gap-2 md:flex">
+                <RefreshButton />
+              </div>
               <PrivacyToggle />
-              <ThemeToggle />
+              <div className="hidden items-center md:flex">
+                <ThemeToggle />
+              </div>
             </div>
           </header>
           {/* Mobile: chừa chỗ cho thanh điều hướng dưới (h-16) để nội dung cuối trang không bị che */}

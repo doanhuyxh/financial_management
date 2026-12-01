@@ -10,8 +10,8 @@ import CreditCardsPanel from "@/components/features/dashboard/components/credit-
 import CardRolloverModal from "@/components/features/dashboard/components/card-rollover-modal";
 
 /**
- * Bố cục: Cần chú ý (chip, ẩn khi trống) → Tháng này → Tài sản ròng (+ chi tiết theo nguồn, mở sẵn)
- * → Thẻ tín dụng → Khối biểu đồ (tab Ngày / Danh mục / Nguồn / Tháng) cuối cùng.
+ * Bố cục (plan 25 P3): Cần chú ý (ẩn khi trống) → Tháng này → Khối biểu đồ (tab Ngày / Danh mục /
+ * Nguồn / Tháng, dùng nhiều nên ngay sau số liệu tháng) → Tài sản ròng → Thẻ tín dụng.
  */
 export default function DashboardComponent() {
     return (
@@ -20,9 +20,9 @@ export default function DashboardComponent() {
                 <ReportReminder />
                 <AttentionStrip />
                 <MonthSummary />
+                <CashflowPanel />
                 <NetWorthHero />
                 <CreditCardsPanel />
-                <CashflowPanel />
             </div>
             <CardRolloverModal />
         </DashboardContextProvider>

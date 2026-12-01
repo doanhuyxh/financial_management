@@ -34,7 +34,7 @@ Dùng collection `shareLinks` với `kind = MONTHLY_REPORT` (link cũ không có
 
 ## UI
 
-- `/reports`: danh sách đã chốt + nút chốt tháng vừa qua + xem trước tháng này. Menu "Báo cáo tháng".
+- `/reports`: danh sách đã chốt (mỗi dòng 2 tầng: tháng + ngày chốt, rồi 3 cột Thu | Chi | Tiết kiệm) + nút chốt tháng vừa qua + xem trước tháng này; tiêu đề trang dùng `common/page-header`. Menu "Báo cáo tháng" (nhóm Sổ sách).
 - `/reports/<yyyy-mm>`: đã chốt thì hiện báo cáo (Chia sẻ, In/PDF qua `window.print`, Chốt lại, sửa ghi chú), chưa chốt thì bản xem trước + nút "Chốt tháng" (vô hiệu khi tháng chưa kết thúc). Cảnh báo: tháng chưa kết thúc, có thay đổi sau khi chốt, nguồn lệch sổ cái.
 - Dashboard: chip `report-reminder` từ ngày 1 đến 5 nếu tháng trước chưa chốt.
 - Query key `MONTHLY_REPORTS` (+ `PUBLIC_REPORT`), invalidate khi chốt.

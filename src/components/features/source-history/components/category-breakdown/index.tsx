@@ -1,6 +1,7 @@
 "use client";
 
 import BarList, { type IBarRow } from "@/components/common/bar-list";
+import SectionCard from "@/components/common/section-card";
 import EmptyState from "@/components/common/empty-state";
 import { useSourceHistoryContext } from "@/components/features/source-history/context";
 
@@ -23,16 +24,12 @@ export default function CategoryBreakdown() {
     }
 
     return (
-        <section className="rounded-xl border border-border bg-card p-4 xl:sticky xl:top-4">
-            <div className="mb-3 flex items-baseline justify-between gap-2">
-                <h2 className="text-sm font-medium">Chi theo danh mục</h2>
-                <span className="text-xs text-muted-foreground">theo bộ lọc</span>
-            </div>
+        <SectionCard title="Chi theo danh mục" description="Theo bộ lọc đang chọn" className="xl:sticky xl:top-4">
             {rows.length > 0 ? (
                 <BarList rows={rows} total={total} />
             ) : isLoading ? null : (
                 <EmptyState description="Không có khoản chi trong bộ lọc này" />
             )}
-        </section>
+        </SectionCard>
     );
 }

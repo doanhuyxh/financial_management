@@ -13,7 +13,7 @@ const LOGO = 72;
 const RADIUS = 18;
 const LOGO_ABOVE_CENTER = 53;
 /** Màu nền của icon-512.png */
-const ICON_BACKGROUND_RED = 0x1d;
+const ICON_BACKGROUND_RED = 0xdb;
 
 const root = join(import.meta.dir, "..");
 const publicDir = join(root, "public");

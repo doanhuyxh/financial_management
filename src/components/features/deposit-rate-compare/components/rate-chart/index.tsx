@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import SectionCard from "@/components/common/section-card";
 import { useDepositRateCompareContext } from "@/components/features/deposit-rate-compare/context";
 import { formatRate } from "@/components/features/deposit-rate-compare/utils";
 import { CATEGORY_PALETTE, CATEGORY_PALETTE_DARK } from "@/libs/utils/categoryColor";
@@ -56,14 +57,10 @@ export default function RateChart() {
     const selectedIndex = availableTerms.indexOf(scenario.termMonths);
 
     return (
-        <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
-            <div>
-                <h2 className="text-base font-semibold">Lãi suất theo kỳ hạn</h2>
-                <p className="text-xs text-muted-foreground">
-                    Đường dốc lên là chỗ gửi dài thêm được lãi cao hơn · bấm một kỳ hạn để chọn · đường nối qua kỳ
-                    hạn ngân hàng không có
-                </p>
-            </div>
+        <SectionCard
+            title="Lãi suất theo kỳ hạn"
+            description="Đường dốc lên là chỗ gửi dài thêm được lãi cao hơn · bấm một kỳ hạn để chọn · đường nối qua kỳ hạn ngân hàng không có"
+        >
             <div className="overflow-x-auto pb-1">
                 <div className="relative min-w-160">
                     <svg
@@ -154,6 +151,6 @@ export default function RateChart() {
                     </li>
                 ))}
             </ul>
-        </section>
+        </SectionCard>
     );
 }

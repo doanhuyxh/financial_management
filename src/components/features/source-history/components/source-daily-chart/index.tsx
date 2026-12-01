@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import SectionCard from "@/components/common/section-card";
 import dayjs, { type Dayjs } from "dayjs";
 import BarChart, { type IBarGroup, type IBarSeries } from "@/components/common/bar-chart";
 import DatePicker from "@/components/common/date-picker";
@@ -58,10 +59,10 @@ export default function SourceDailyChart({ sourceId, isCreditCard, initialDay }:
     );
 
     return (
-        <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
-            <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium">Biến động theo ngày</span>
-                <div className="flex items-center gap-2">
+        <SectionCard
+            title="Biến động theo ngày"
+            action={
+                <>
                     {isFetching ? <Spinner className="shrink-0 text-primary" /> : null}
                     <DatePicker
                         picker="month"
@@ -73,8 +74,9 @@ export default function SourceDailyChart({ sourceId, isCreditCard, initialDay }:
                         aria-label="Chọn tháng của biểu đồ"
                         className="w-32"
                     />
-                </div>
-            </div>
+                </>
+            }
+        >
             {isLoading ? (
                 <Skeleton className="skeleton-shimmer h-56 w-full animate-none" />
             ) : !hasData ? (
@@ -95,6 +97,6 @@ export default function SourceDailyChart({ sourceId, isCreditCard, initialDay }:
                     mobileMinWidthClassName="min-w-160"
                 />
             )}
-        </section>
+        </SectionCard>
     );
 }

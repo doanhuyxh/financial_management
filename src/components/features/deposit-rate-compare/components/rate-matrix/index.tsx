@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import SectionCard from "@/components/common/section-card";
 import Money from "@/components/common/money";
 import Segmented from "@/components/common/segmented";
 import {
@@ -35,14 +36,10 @@ export default function RateMatrix() {
     );
 
     return (
-        <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h2 className="text-base font-semibold">Bảng chi tiết</h2>
-                    <p className="text-xs text-muted-foreground">
-                        Tô xanh ô cao nhất mỗi kỳ hạn · cột nền xanh là kỳ hạn đang chọn · bấm tên kỳ hạn để chọn
-                    </p>
-                </div>
+        <SectionCard
+            title="Bảng chi tiết"
+            description="Tô xanh ô cao nhất mỗi kỳ hạn · cột nền xanh là kỳ hạn đang chọn · bấm tên kỳ hạn để chọn"
+            action={
                 <Segmented<MatrixUnit>
                     variant="primary"
                     size="small"
@@ -54,7 +51,8 @@ export default function RateMatrix() {
                         { value: "money", label: "Tiền lãi" },
                     ]}
                 />
-            </div>
+            }
+        >
             <div className="overflow-x-auto">
                 <Table className="w-max min-w-full">
                     <TableHeader>
@@ -122,6 +120,6 @@ export default function RateMatrix() {
                     </TableBody>
                 </Table>
             </div>
-        </section>
+        </SectionCard>
     );
 }

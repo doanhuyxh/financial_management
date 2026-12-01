@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import SectionCard from "@/components/common/section-card";
 import { Info } from "lucide-react";
 import DataTable, { type IDataTableColumn } from "@/components/common/data-table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/shadcn/ui/tooltip";
@@ -154,18 +155,17 @@ export default function CompareTable() {
     ];
 
     return (
-        <div className="rounded-xl border border-border bg-card p-4">
-            <div className="mb-3 flex items-start justify-between gap-3">
-                <div>
-                    <h2 className="text-base font-semibold">Bảng so sánh</h2>
-                    <p className="text-xs text-muted-foreground">
-                        <span className="text-money-in">Xanh</span>: tốt nhất
-                        · <span className="text-money-out">Đỏ</span>: tệ nhất. Ô
-                        &quot;Chưa nhập&quot; không được xếp hạng. Phí thường niên/quản lý/thanh
-                        toán bỏ trống được coi là không có phí.
-                    </p>
-                </div>
-                {allCards.length > 1 ? (
+        <SectionCard
+            title="Bảng so sánh"
+            description={
+                <>
+                    <span className="text-money-in">Xanh</span>: tốt nhất · <span className="text-money-out">Đỏ</span>:
+                    tệ nhất. Ô &quot;Chưa nhập&quot; không được xếp hạng. Phí thường niên/quản lý/thanh toán bỏ trống
+                    được coi là không có phí.
+                </>
+            }
+            action={
+                allCards.length > 1 ? (
                     <VisibilitySettings
                         options={allCards.map((card) => ({ key: card._id, label: card.name }))}
                         hiddenKeys={hiddenCardIds}
@@ -175,9 +175,10 @@ export default function CompareTable() {
                         note="Áp dụng cho cả trang: bảng, xếp hạng xanh/đỏ, thẻ nên dùng và điểm mạnh/yếu."
                         minVisible={1}
                     />
-                ) : null}
-            </div>
+                ) : null
+            }
+        >
             <DataTable<Row> rowKey="key" size="small" columns={columns} dataSource={rows} />
-        </div>
+        </SectionCard>
     );
 }

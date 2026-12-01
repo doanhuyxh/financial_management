@@ -12,6 +12,8 @@ const loggingDev: NextConfig["logging"] = {
 }
 
 const nextConfig: NextConfig = {
+    // Tắt nút "N" của bản dev: đè lên thanh điều hướng dưới khi xem mobile (plan 25 P12)
+    devIndicators: false,
   // Cho phép build ra thư mục khác (VD smoke test) mà không đè .next đang dùng
   distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,

@@ -5,40 +5,41 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens (phương án "Sổ chi tiêu ấm"). Trung tính ấm: nền xám ấm #f7f7f5 + thẻ trắng ban ngày,
- * than dịu #151517 + chữ trắng ngà #ededec ban đêm. Indigo dịu chỉ dùng cho hành động (không dùng xanh lá
- * để không lẫn với tiền vào). Số tiền dùng màu theo nghĩa (--money-in xanh lá, --money-out đỏ san hô,
- * --debt...), tím (--credit) cho thẻ tín dụng: hạn mức, đáo hạn, phí thẻ.
+ * Design tokens (phương án "Hồng Cake", lấy ý tưởng từ Cake by VPBank — plan_all/24). Nền sáng ánh hồng tím
+ * #f8f4fa + thẻ trắng, chữ xanh navy đậm #071a38 thay cho đen; ban đêm nền tím than #110f20. Hồng Cake
+ * (#db1f86, chữ trắng 4.6:1) chỉ dùng cho hành động; gradient thương hiệu hồng → tím (--brand-deep).
+ * Số tiền dùng màu theo nghĩa (--money-in xanh lá, --money-out đỏ san hô, --debt...), tím (--credit)
+ * cho thẻ tín dụng: hạn mức, đáo hạn, phí thẻ.
  * Đây là nơi DUY NHẤT khai báo màu theme: component dùng class Tailwind (text-money-in...),
  * biểu đồ đọc qua hook useThemeColors. Riêng --card được chép sang src/libs/constants/brandColors.ts
  * (meta theme-color, manifest); src/server/__tests__/theme-tokens.test.ts chặn khi lệch.
  * Màu danh mục (8 màu, cặp sáng/tối) nằm ở src/libs/utils/categoryColor.ts.
  */
 :root {
-    --background: #f7f7f5;
-    --foreground: #1f1e1c;
+    --background: #f8f4fa;
+    --foreground: #071a38;
     --card: #ffffff;
-    --card-foreground: #1f1e1c;
+    --card-foreground: #071a38;
     --popover: #ffffff;
-    --popover-foreground: #1f1e1c;
-    --primary: #5b5bd6;
-    --primary-hover: #4a4ac4;
+    --popover-foreground: #071a38;
+    --primary: #db1f86;
+    --primary-hover: #c4126f;
     --primary-foreground: #ffffff;
-    --primary-soft: #eeeefb;
-    --accent-text: #4f52c9;
+    --primary-soft: #ffe3f2;
+    --accent-text: #b8106a;
     /* Màu đậm cuối gradient thương hiệu (panel đăng nhập) */
-    --brand-deep: #2e2f8a;
-    --secondary: #f1f0ec;
-    --secondary-foreground: #1f1e1c;
-    --muted: #f1f0ec;
-    --muted-foreground: #6b6862;
-    --accent: #f1f0ec;
-    --accent-foreground: #1f1e1c;
+    --brand-deep: #6d28d9;
+    --secondary: #f0eff6;
+    --secondary-foreground: #071a38;
+    --muted: #f0eff6;
+    --muted-foreground: #5f6478;
+    --accent: #f0eff6;
+    --accent-foreground: #071a38;
     --destructive: #b42318;
     --destructive-foreground: #ffffff;
-    --border: #e8e6e1;
-    --input: #d9d6cf;
-    --ring: #a5a6ee;
+    --border: #e6e4ee;
+    --input: #d5d2e0;
+    --ring: #f78fc4;
 
     /* Độ tương phản chữ trên nền thẻ: thu 5.0:1, chi 5.2:1 */
     --money-in: #17804f;
@@ -52,46 +53,46 @@
     --credit: #7a45c2;
     --credit-soft: #f3edfb;
     /* Biểu đồ: cột chi trung tính ấm, chỉ ngày chi bất thường đậm; cột thu xanh lá dịu */
-    --chart-out: #c9c4ba;
-    --chart-out-strong: #57534c;
+    --chart-out: #c9c6d6;
+    --chart-out-strong: #4f4d63;
     --chart-in: #4caf7d;
 
     --sidebar: #ffffff;
-    --sidebar-foreground: #1f1e1c;
+    --sidebar-foreground: #071a38;
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: #ffffff;
     --sidebar-accent: var(--primary-soft);
     --sidebar-accent-foreground: var(--accent-text);
-    --sidebar-accent-active: var(--primary-soft);
-    --sidebar-border: #e8e6e1;
-    --sidebar-ring: #a5a6ee;
+    --sidebar-accent-active: #ffd3eb;
+    --sidebar-border: #e6e4ee;
+    --sidebar-ring: #f78fc4;
 }
 
 .dark {
-    --background: #151517;
-    --foreground: #ededec;
-    --card: #1e1e21;
-    --card-foreground: #ededec;
-    --popover: #1e1e21;
-    --popover-foreground: #ededec;
-    /* Giữ nguyên tông với chế độ sáng: chữ trắng trên nút vẫn 5.4:1 */
-    --primary: #5b5bd6;
-    --primary-hover: #6b6de0;
+    --background: #110f20;
+    --foreground: #ededf3;
+    --card: #1b1930;
+    --card-foreground: #ededf3;
+    --popover: #1b1930;
+    --popover-foreground: #ededf3;
+    /* Giữ nguyên tông với chế độ sáng: chữ trắng trên nút vẫn 4.6:1 */
+    --primary: #db1f86;
+    --primary-hover: #e8399a;
     --primary-foreground: #ffffff;
-    --primary-soft: rgba(124, 127, 240, 0.16);
-    --accent-text: #9a9cf5;
-    --brand-deep: #2e2f8a;
-    --secondary: #27272b;
-    --secondary-foreground: #ededec;
-    --muted: #27272b;
-    --muted-foreground: #a3a19b;
-    --accent: #27272b;
-    --accent-foreground: #ededec;
+    --primary-soft: rgba(255, 56, 165, 0.22);
+    --accent-text: #ff7ac0;
+    --brand-deep: #6d28d9;
+    --secondary: #272440;
+    --secondary-foreground: #ededf3;
+    --muted: #272440;
+    --muted-foreground: #a3a5bb;
+    --accent: #272440;
+    --accent-foreground: #ededf3;
     --destructive: #f27a70;
-    --destructive-foreground: #151517;
-    --border: #2e2e33;
-    --input: #3a3a40;
-    --ring: #5c5ec0;
+    --destructive-foreground: #110f20;
+    --border: #302d4a;
+    --input: #3d3a58;
+    --ring: #c2287a;
 
     /* Bớt bão hòa để số tiền không "phát sáng" trên nền tối (trên nền thẻ: thu 7.7:1, chi 6.9:1) */
     --money-in: #5cc491;
@@ -104,19 +105,19 @@
     --warn-soft: rgba(242, 181, 68, 0.12);
     --credit: #b99af2;
     --credit-soft: rgba(185, 154, 242, 0.14);
-    --chart-out: #3a3a40;
-    --chart-out-strong: #a3a19b;
+    --chart-out: #3d3a58;
+    --chart-out-strong: #a3a5bb;
     --chart-in: #3f9e70;
 
-    --sidebar: #1e1e21;
-    --sidebar-foreground: #e4e3e0;
+    --sidebar: #1b1930;
+    --sidebar-foreground: #e4e4ec;
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: #ffffff;
     --sidebar-accent: var(--primary-soft);
     --sidebar-accent-foreground: var(--accent-text);
-    --sidebar-accent-active: rgba(124, 127, 240, 0.22);
-    --sidebar-border: #2e2e33;
-    --sidebar-ring: #5c5ec0;
+    --sidebar-accent-active: rgba(255, 56, 165, 0.3);
+    --sidebar-border: #302d4a;
+    --sidebar-ring: #c2287a;
 }
 
 @theme inline {
@@ -167,6 +168,27 @@
     /* Be Vietnam Pro (next/font trong src/app/layout.tsx, tự host). Font hệ thống phía sau chỉ dùng khi chưa tải xong. */
     --font-sans: var(--font-be-vietnam-pro), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/*
+ * Thang chữ dùng chung (plan 25 giai đoạn 2): text-display (số tiền lớn), text-title (tiêu đề trang / khối, 16px),
+ * text-body (nội dung), text-label (nhãn, tab), text-caption (chữ phụ nhỏ). Mỗi bậc có sẵn line-height;
+ * display/title có sẵn độ đậm. Code mới dùng 5 bậc này thay cho text-xs…text-2xl tùy chỗ.
+ */
+@theme {
+    --text-display: 1.75rem;
+    --text-display--line-height: 2.125rem;
+    --text-display--font-weight: 700;
+    --text-display--letter-spacing: -0.01em;
+    --text-title: 1rem;
+    --text-title--line-height: 1.5rem;
+    --text-title--font-weight: 600;
+    --text-body: 0.9375rem;
+    --text-body--line-height: 1.375rem;
+    --text-label: 0.8125rem;
+    --text-label--line-height: 1.125rem;
+    --text-caption: 0.75rem;
+    --text-caption--line-height: 1rem;
 }
 
 /*
