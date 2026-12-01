@@ -33,8 +33,8 @@ export const metadata: Metadata = {
   other: { "apple-mobile-web-app-capable": "yes" },
   formatDetection: { telephone: false },
   icons: {
-    icon: "/favicon.ico?v=3",
-    apple: "/apple-touch-icon.png?v=3",
+    icon: "/favicon.ico?v=4",
+    apple: "/apple-touch-icon.png?v=4",
   },
   robots: {
     index: false,
