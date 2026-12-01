@@ -40,7 +40,7 @@ export default function ChoiceChips({ options, value, onChange, label, className
                         aria-pressed={selected}
                         onClick={() => onChange(option.value)}
                         className={cn(
-                            "inline-flex max-w-full shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-0.5 text-[13px] leading-5 transition-colors",
+                            "inline-flex max-w-full shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-0.5 pointer-coarse:px-3 pointer-coarse:py-1.5 text-[13px] leading-5 transition-colors",
                             selected
                                 ? "border-primary bg-primary-soft font-medium text-accent-text"
                                 : "border-border bg-card text-foreground hover:border-primary/60",

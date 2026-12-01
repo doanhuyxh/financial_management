@@ -101,7 +101,7 @@ export default function Combobox<V extends string = string>({
                     disabled={disabled}
                     className={cn(
                         "flex w-full min-w-0 cursor-pointer items-center justify-between gap-1.5 rounded-lg border border-input bg-transparent pr-2 pl-2.5 text-left text-sm transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50",
-                        size === "sm" ? "h-7" : "h-8",
+                        size === "sm" ? "h-7 pointer-coarse:h-9" : "h-8 pointer-coarse:h-11",
                         className,
                     )}
                 >
