@@ -4,12 +4,12 @@
 
 Endpoint **`POST /api/mcp`** là một MCP server (Streamable HTTP, **stateless**, trả JSON, không SSE) chạy ngay trong app Next.js: mỗi request tạo `McpServer` + transport mới (theo scope của token), dùng chung `dbConnect`, model, service. `GET`/`DELETE` trả 405. Token mặc định **chỉ đọc**; token có scope `write` thêm tool tạo chi tiêu, thu nhập: [mcp-write.md](mcp-write.md).
 
-## Xác thực: Personal Access Token
+## Xác thực: Personal Access Token (API key)
 
-- Agent gửi `Authorization: Bearer mm_pat_…`. Token = `mm_pat_` + `randomBytes(32)` base64url (43 ký tự). DB (`mcpTokens`) chỉ lưu `tokenHash` SHA-256 + `prefix` (`mm_pat_` + 4 ký tự) để user nhận ra; token gốc trả về **đúng một lần** lúc tạo.
-- `proxy.ts` bỏ qua `api/mcp` (như `api/public/`). `handleMcpRequest` tự xác thực: thiếu/sai token → 401 + `WWW-Authenticate: Bearer`; `Origin` khác origin của app hoặc `NEXT_PUBLIC_CLIENT_BASE_URL` → 403 (chống DNS rebinding; agent CLI không gửi Origin thì qua); > **60 request/phút/token** → 429 (`Retry-After: 60`, đếm trong bộ nhớ process). Body tối đa 64 KB. Mọi response `Cache-Control: no-store`. Không log argument/kết quả tool.
-- **Ngoại lệ luật 1:** `userId` của request MCP lấy từ token đã verify (`McpTokensService.verifyBearer`), không từ input. Route gọi `runWithAuth({ userId, tokenId, scopes, via: "mcp" })` (`server/utils/authContext.ts`, `AsyncLocalStorage`); `getCurrentUser()` đọc context này **trước** cookie nên mọi chỗ gọi trong service (65 chỗ, 30/11/2026) giữ nguyên và vẫn lọc `userId` như cũ. Schema tool không có field `userId`.
-- `verifyBearer` cache kết quả 60 giây trong process (như `tokenVersionCache`); `revokeToken`/`revokeAllTokens` xóa cache ngay nên thu hồi có hiệu lực tức thì. `lastUsedAt` ghi thưa (tối đa 1 lần/phút/token). User bị xóa khỏi DB → token vô hiệu.
+- Agent gửi header **`X-API-Key: mm_pat_…`** (hằng `MCP_API_KEY_HEADER`). `Authorization: Bearer` **không** được nhận (đổi 02/12/2026). Token = `mm_pat_` + `randomBytes(32)` base64url (43 ký tự). DB (`mcpTokens`) chỉ lưu `tokenHash` SHA-256 + `prefix` (`mm_pat_` + 4 ký tự) để user nhận ra; token gốc trả về **đúng một lần** lúc tạo.
+- `proxy.ts` bỏ qua `api/mcp` (như `api/public/`). `handleMcpRequest` tự xác thực: thiếu/sai key → 401 (không gửi `WWW-Authenticate` để client không tự chuyển sang OAuth); `Origin` khác origin của app hoặc `NEXT_PUBLIC_CLIENT_BASE_URL` → 403 (chống DNS rebinding; agent CLI không gửi Origin thì qua); > **60 request/phút/token** → 429 (`Retry-After: 60`, đếm trong bộ nhớ process). Body tối đa 64 KB. Mọi response `Cache-Control: no-store`. Không log argument/kết quả tool.
+- **Ngoại lệ luật 1:** `userId` của request MCP lấy từ token đã verify (`McpTokensService.verifyApiKey`), không từ input. Route gọi `runWithAuth({ userId, tokenId, scopes, via: "mcp" })` (`server/utils/authContext.ts`, `AsyncLocalStorage`); `getCurrentUser()` đọc context này **trước** cookie nên mọi chỗ gọi trong service (65 chỗ, 30/11/2026) giữ nguyên và vẫn lọc `userId` như cũ. Schema tool không có field `userId`.
+- `verifyApiKey` cache kết quả 60 giây trong process (như `tokenVersionCache`); `revokeToken`/`revokeAllTokens` xóa cache ngay nên thu hồi có hiệu lực tức thì. `lastUsedAt` ghi thưa (tối đa 1 lần/phút/token). User bị xóa khỏi DB → token vô hiệu.
 - PAT **không** gắn `tokenVersion`: logout web không thu hồi PAT. Thu hồi bằng nút trong Cài đặt.
 
 ### API quản lý token (cần cookie, lọc `userId`)
@@ -49,14 +49,14 @@ UI: Cài đặt → thẻ "Kết nối agent (MCP)" (`features/settings/componen
 
 ## Kết nối
 
-UI Cài đặt có chip chọn client và snippet copy sẵn (`MCP_CLIENT_SNIPPETS` trong `libs/interfaces/mcpTokensData.ts`; client đổi định dạng thì sửa ở đó). Server key `money-manager`, URL `<origin>/api/mcp`, header `Authorization: Bearer mm_pat_…`:
+UI Cài đặt có chip chọn client và snippet copy sẵn (`MCP_CLIENT_SNIPPETS` trong `libs/interfaces/mcpTokensData.ts`; client đổi định dạng thì sửa ở đó). Server key `money-manager`, URL `<origin>/api/mcp`, header `X-API-Key: mm_pat_…`:
 
 | Client | Cách thêm |
 |---|---|
-| Claude Code | `claude mcp add --transport http money-manager <url> --header "Authorization: Bearer …"`. Claude Desktop "Connectors" cần OAuth (chưa có) → dùng Claude Code hoặc cầu nối stdio `mcp-remote` |
-| Codex | `~/.codex/config.toml`: `[mcp_servers.money-manager]` với `url` và `http_headers = { Authorization = "Bearer …" }` (hoặc `bearer_token_env_var`) |
-| GitHub Copilot (VS Code) | `.vscode/mcp.json`: `servers.money-manager = { type: "http", url, headers: { Authorization: "Bearer ${input:money-manager-token}" } }` + `inputs` kiểu `promptString`/`password` — token không nằm trong file |
+| Claude Code | `claude mcp add --transport http money-manager <url> --header "X-API-Key: …"`. Claude Desktop "Connectors" cần OAuth (chưa có) → dùng Claude Code hoặc cầu nối stdio `mcp-remote` |
+| Codex | `~/.codex/config.toml`: `[mcp_servers.money-manager]` với `url` và `http_headers = { "X-API-Key" = "…" }` (hoặc `env_http_headers` để lấy từ biến môi trường) |
+| GitHub Copilot (VS Code) | `.vscode/mcp.json`: `servers.money-manager = { type: "http", url, headers: { "X-API-Key": "${input:money-manager-token}" } }` + `inputs` kiểu `promptString`/`password` — token không nằm trong file |
 | Antigravity | `~/.gemini/antigravity/mcp_config.json`: `mcpServers.money-manager = { serverUrl, headers }` — bắt buộc `serverUrl`, không nhận `url`; khởi động lại sau khi sửa |
 
-- Kiểm tra tay: `bunx @modelcontextprotocol/inspector` → Streamable HTTP, URL `/api/mcp`, header Bearer.
+- Kiểm tra tay: `bunx @modelcontextprotocol/inspector` → Streamable HTTP, URL `/api/mcp`, header `X-API-Key`.
 - Test: `src/server/__tests__/mcp-tokens.test.ts`, `mcp.test.ts` (client SDK thật, `fetch` trỏ thẳng vào `handleMcpRequest`). `setup.ts` giả lập `getCurrentUser` nhưng vẫn ưu tiên auth context như bản thật.

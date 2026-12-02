@@ -66,7 +66,7 @@ UI component ──use<Feature>Context()──▶ feature context
   ──▶ server/services/xxx.service.ts (getCurrentUser → userId)
   ──▶ server/models (Mongoose) ──▶ MongoDB
 
-Agent MCP ──POST /api/mcp (Bearer mm_pat_…)──▶ server/mcp/handleMcpRequest (verify token, rate-limit)
+Agent MCP ──POST /api/mcp (X-API-Key: mm_pat_…)──▶ server/mcp/handleMcpRequest (verify token, rate-limit)
   ──runWithAuth({ userId })──▶ server/mcp/tools/* ──▶ cùng XxxService (getCurrentUser đọc auth context trước cookie)
   ──▶ server/models (Mongoose) ──▶ MongoDB
 ```

@@ -24,7 +24,7 @@ async function createToken() {
 /** Client MCP thật, nhưng "mạng" là gọi thẳng handler của route (không cần server HTTP). */
 async function connectClient(token: string) {
     const transport = new StreamableHTTPClientTransport(new URL(ENDPOINT), {
-        requestInit: { headers: { Authorization: `Bearer ${token}` } },
+        requestInit: { headers: { "X-API-Key": token } },
         fetch: (url, init) => handleMcpRequest(new Request(url, init)),
     });
     const client = new Client({ name: "test", version: "0.0.0" });
@@ -48,21 +48,22 @@ function rawPost(headers: Record<string, string>) {
 }
 
 describe("MCP — xác thực ở route", () => {
-    test("không token / token sai → 401 kèm WWW-Authenticate; token đúng → 200", async () => {
+    test("không API key / key sai / gửi kiểu Bearer cũ → 401; key đúng ở X-API-Key → 200", async () => {
         const noToken = await rawPost({});
         expect(noToken.status).toBe(401);
-        expect(noToken.headers.get("www-authenticate")).toContain("Bearer");
-        expect((await rawPost({ Authorization: "Bearer mm_pat_wrong" })).status).toBe(401);
+        expect(noToken.headers.get("www-authenticate")).toBeNull();
+        expect((await rawPost({ "X-API-Key": "mm_pat_wrong" })).status).toBe(401);
 
         const { token } = await createToken();
-        const ok = await rawPost({ Authorization: `Bearer ${token}` });
+        expect((await rawPost({ Authorization: `Bearer ${token}` })).status).toBe(401);
+        const ok = await rawPost({ "X-API-Key": token });
         expect(ok.status).toBe(200);
         expect(ok.headers.get("cache-control")).toBe("no-store");
     });
 
     test("Origin lạ → 403; Origin của app thì được", async () => {
         const { token } = await createToken();
-        const auth = { Authorization: `Bearer ${token}` };
+        const auth = { "X-API-Key": token };
         expect((await rawPost({ ...auth, Origin: "https://evil.example" })).status).toBe(403);
         expect((await rawPost({ ...auth, Origin: "http://localhost:3000" })).status).toBe(200);
     });

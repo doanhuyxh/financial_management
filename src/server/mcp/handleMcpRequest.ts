@@ -1,5 +1,6 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { EnvsConfig } from "@/libs/constants/configKey";
+import { MCP_API_KEY_HEADER } from "@/libs/interfaces/mcpTokensData";
 import { McpTokensService } from "@/server/services/mcp-tokens.service";
 import { runWithAuth } from "@/server/utils/authContext";
 import { errorResponseWithStatusCode, noStore } from "@/server/utils/responseServer";
@@ -48,16 +49,17 @@ export function isAllowedMcpOrigin(request: Request) {
     return allowed.includes(origin);
 }
 
-function readBearer(request: Request) {
-    const header = request.headers.get("authorization") ?? "";
-    const match = /^Bearer\s+(\S+)$/i.exec(header.trim());
-    return match?.[1] ?? "";
+/** Token MCP đi trong header `X-API-Key` (không dùng `Authorization: Bearer`). */
+function readApiKey(request: Request) {
+    return request.headers.get(MCP_API_KEY_HEADER)?.trim() ?? "";
 }
 
+/**
+ * Không gửi `WWW-Authenticate: Bearer`: header đó khiến một số client MCP chuyển sang luồng OAuth
+ * (app chưa hỗ trợ) thay vì báo lỗi API key.
+ */
 function unauthorizedMcp() {
-    const response = noStore(errorResponseWithStatusCode("Unauthorized", 401));
-    response.headers.set("WWW-Authenticate", 'Bearer realm="money-manager"');
-    return response;
+    return noStore(errorResponseWithStatusCode("Unauthorized", 401));
 }
 
 /**
@@ -69,7 +71,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
         return noStore(errorResponseWithStatusCode("Forbidden origin", 403));
     }
 
-    const verified = await McpTokensService.verifyBearer(readBearer(request));
+    const verified = await McpTokensService.verifyApiKey(readApiKey(request));
     if (!verified) return unauthorizedMcp();
 
     if (!consumeMcpRateLimit(verified.tokenId)) {
