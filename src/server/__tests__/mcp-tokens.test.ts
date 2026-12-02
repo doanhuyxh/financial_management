@@ -5,7 +5,7 @@ import { McpTokensService, hashMcpToken } from "@/server/services/mcp-tokens.ser
 import { MCP_TOKEN_MAX_ACTIVE, MCP_TOKEN_PREFIX } from "@/libs/interfaces/mcpTokensData";
 import { call, objectId, testAuth } from "./helpers";
 
-/** User phải tồn tại trong DB thì verifyBearer mới nhận token. */
+/** User phải tồn tại trong DB thì verifyApiKey mới nhận token. */
 async function ensureUser(userId = testAuth.userId) {
     await UserModel.updateOne({ _id: userId }, { $setOnInsert: { email: `${userId}@test` } }, { upsert: true });
 }
@@ -46,30 +46,30 @@ describe("Token MCP — tạo", () => {
     });
 });
 
-describe("Token MCP — verifyBearer", () => {
+describe("Token MCP — verifyApiKey", () => {
     test("token đúng → userId của chủ token; sai/thu hồi/hết hạn/user bị xóa → null", async () => {
         await ensureUser();
         const created = await createToken();
 
-        const ok = await McpTokensService.verifyBearer(created.token);
+        const ok = await McpTokensService.verifyApiKey(created.token);
         expect(ok).toEqual({ userId: testAuth.userId, tokenId: created._id, scopes: ["read"] });
 
-        expect(await McpTokensService.verifyBearer("")).toBeNull();
-        expect(await McpTokensService.verifyBearer("Bearer abc")).toBeNull();
-        expect(await McpTokensService.verifyBearer(`${created.token.slice(0, -1)}x`)).toBeNull();
+        expect(await McpTokensService.verifyApiKey("")).toBeNull();
+        expect(await McpTokensService.verifyApiKey("Bearer abc")).toBeNull();
+        expect(await McpTokensService.verifyApiKey(`${created.token.slice(0, -1)}x`)).toBeNull();
 
         // Thu hồi có hiệu lực ngay dù kết quả đang cache
         expect((await call(McpTokensService.revokeToken(created._id))).status).toBe(200);
-        expect(await McpTokensService.verifyBearer(created.token)).toBeNull();
+        expect(await McpTokensService.verifyApiKey(created.token)).toBeNull();
         expect((await call(McpTokensService.revokeToken(created._id))).status).toBe(404);
 
         const expired = await createToken("expired", 30);
         await McpTokensModel.updateOne({ _id: expired._id }, { $set: { expiresAt: new Date(Date.now() - 1000) } });
-        expect(await McpTokensService.verifyBearer(expired.token)).toBeNull();
+        expect(await McpTokensService.verifyApiKey(expired.token)).toBeNull();
 
         const orphan = await createToken("orphan");
         await UserModel.deleteOne({ _id: testAuth.userId });
-        expect(await McpTokensService.verifyBearer(orphan.token)).toBeNull();
+        expect(await McpTokensService.verifyApiKey(orphan.token)).toBeNull();
     });
 
     test("thu hồi tất cả: mọi token của user mất hiệu lực, không đụng user khác", async () => {
@@ -84,7 +84,7 @@ describe("Token MCP — verifyBearer", () => {
         testAuth.userId = ownerId;
         const result = await call(McpTokensService.revokeAllTokens());
         expect(result.data).toEqual({ revoked: 1 });
-        expect(await McpTokensService.verifyBearer(mine.token)).toBeNull();
-        expect((await McpTokensService.verifyBearer(other.token))?.userId).not.toBe(ownerId);
+        expect(await McpTokensService.verifyApiKey(mine.token)).toBeNull();
+        expect((await McpTokensService.verifyApiKey(other.token))?.userId).not.toBe(ownerId);
     });
 });

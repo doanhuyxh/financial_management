@@ -184,10 +184,10 @@ export class McpTokensService {
     }
 
     /**
-     * Xác thực Bearer token của request MCP. `userId` của MCP lấy từ đây (không từ input).
+     * Xác thực API key (header `X-API-Key`) của request MCP. `userId` của MCP lấy từ đây (không từ input).
      * Sai định dạng, không tồn tại, đã thu hồi, hết hạn hay user đã bị xóa đều trả null như nhau.
      */
-    static async verifyBearer(rawToken: string): Promise<VerifiedToken | null> {
+    static async verifyApiKey(rawToken: string): Promise<VerifiedToken | null> {
         if (!TOKEN_PATTERN.test(rawToken)) return null;
         const tokenHash = hashMcpToken(rawToken);
         const now = Date.now();

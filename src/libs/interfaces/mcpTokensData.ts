@@ -19,6 +19,8 @@ export const MCP_TOKEN_LABEL_MAX_LENGTH = 100;
 /** Số token còn hiệu lực tối đa của một user. */
 export const MCP_TOKEN_MAX_ACTIVE = 10;
 export const MCP_ENDPOINT_PATH = "/api/mcp";
+/** Header agent gửi token MCP (`X-API-Key: mm_pat_…`). */
+export const MCP_API_KEY_HEADER = "X-API-Key";
 
 export type McpTokenExpiryDays = (typeof MCP_TOKEN_EXPIRY_OPTIONS)[number]["value"];
 
@@ -51,7 +53,7 @@ export const MCP_SERVER_KEY = "money-manager";
 
 /** Lệnh mẫu để thêm server vào Claude Code. */
 export function buildClaudeMcpAddCommand(origin: string, token: string) {
-    return `claude mcp add --transport http ${MCP_SERVER_KEY} ${origin}${MCP_ENDPOINT_PATH} --header "Authorization: Bearer ${token}"`;
+    return `claude mcp add --transport http ${MCP_SERVER_KEY} ${origin}${MCP_ENDPOINT_PATH} --header "${MCP_API_KEY_HEADER}: ${token}"`;
 }
 
 export interface IMcpClientSnippet {
@@ -85,7 +87,7 @@ export const MCP_CLIENT_SNIPPETS: IMcpClientSnippet[] = [
             [
                 `[mcp_servers.${MCP_SERVER_KEY}]`,
                 `url = "${origin}${MCP_ENDPOINT_PATH}"`,
-                `http_headers = { Authorization = "Bearer ${token}" }`,
+                `http_headers = { "${MCP_API_KEY_HEADER}" = "${token}" }`,
             ].join("\n"),
     },
     {
@@ -100,7 +102,7 @@ export const MCP_CLIENT_SNIPPETS: IMcpClientSnippet[] = [
                         [MCP_SERVER_KEY]: {
                             type: "http",
                             url: `${origin}${MCP_ENDPOINT_PATH}`,
-                            headers: { Authorization: `Bearer \${input:${MCP_SERVER_KEY}-token}` },
+                            headers: { [MCP_API_KEY_HEADER]: `\${input:${MCP_SERVER_KEY}-token}` },
                         },
                     },
                     inputs: [
@@ -127,7 +129,7 @@ export const MCP_CLIENT_SNIPPETS: IMcpClientSnippet[] = [
                     mcpServers: {
                         [MCP_SERVER_KEY]: {
                             serverUrl: `${origin}${MCP_ENDPOINT_PATH}`,
-                            headers: { Authorization: `Bearer ${token}` },
+                            headers: { [MCP_API_KEY_HEADER]: token },
                         },
                     },
                 },

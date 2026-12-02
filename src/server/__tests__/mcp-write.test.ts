@@ -34,7 +34,7 @@ async function createToken(allowWrite: boolean) {
 
 async function connectClient(token: string) {
     const transport = new StreamableHTTPClientTransport(new URL(ENDPOINT), {
-        requestInit: { headers: { Authorization: `Bearer ${token}` } },
+        requestInit: { headers: { "X-API-Key": token } },
         fetch: (url, init) => handleMcpRequest(new Request(url, init)),
     });
     const client = new Client({ name: "test", version: "0.0.0" });

@@ -110,7 +110,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
     // api/public/ và share/: link chia sẻ lịch sử nguồn tiền, xem không cần đăng nhập
-    // api/mcp: agent MCP không có cookie, route tự xác thực Bearer token (quản lý token ở api/settings/mcp-tokens, vẫn qua proxy)
+    // api/mcp: agent MCP không có cookie, route tự xác thực API key (header X-API-Key) (quản lý token ở api/settings/mcp-tokens, vẫn qua proxy)
     matcher: [
         // manifest.webmanifest + icon: trình duyệt tải manifest không kèm cookie, chặn thì không cài được PWA
     // startup/: ảnh khởi động iOS, hệ điều hành tải không kèm cookie
