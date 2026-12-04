@@ -13,6 +13,16 @@ export function detectPlatform(): BankAppPlatform | null {
     return null;
 }
 
+/**
+ * Web app mở từ icon ngoài màn hình chính trên iPhone/iPad. iOS không nhớ quyền camera
+ * giữa các lần mở app này, nên mỗi lần quét trực tiếp đều bị hỏi quyền.
+ */
+export function isIosHomeScreenApp(): boolean {
+    if (typeof window === "undefined" || detectPlatform() !== "ios") return false;
+    const iosStandalone = (navigator as { standalone?: boolean }).standalone === true;
+    return iosStandalone || window.matchMedia("(display-mode: standalone)").matches;
+}
+
 /** Chuyển khoản đi từ ngân hàng / ví (không phải tiền mặt hay thẻ tín dụng). */
 export function canPayByTransfer(source: ISourcesOfMoneyData) {
     return source.type !== SourcesOfMoneyType.CASH && source.type !== SourcesOfMoneyType.CREDIT_CARD;
