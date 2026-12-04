@@ -1,31 +1,42 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CameraOff, ImageUp } from "lucide-react";
+import { Camera, CameraOff, ImageUp } from "lucide-react";
 import { Button } from "@/components/shadcn/ui/button";
 import { Spinner } from "@/components/shadcn/ui/spinner";
 import { useScanPayContext } from "@/components/features/scan-pay/context";
 import { decodeQrFromFile, getQrDecoder } from "@/components/features/scan-pay/hooks/qrDecoder";
+import { isIosHomeScreenApp } from "@/components/features/scan-pay/utils";
 
-type CameraStatus = "starting" | "scanning" | "denied" | "unavailable";
+/** capture: không mở camera trong web, chụp bằng camera của máy qua ô chọn file (không hỏi quyền) */
+type CameraStatus = "starting" | "scanning" | "denied" | "unavailable" | "capture";
 
 /** Quét mỗi 250ms: đủ nhanh mà không nóng máy */
 const SCAN_INTERVAL_MS = 250;
 
 const CAMERA_MESSAGES: Record<Exclude<CameraStatus, "scanning">, string> = {
+    capture: "Bấm để chụp mã QR bằng camera của máy",
     starting: "Đang mở camera…",
     denied: "Chưa có quyền dùng camera. Cho phép camera trong cài đặt trình duyệt, hoặc chọn ảnh QR.",
     unavailable: "Không mở được camera trên thiết bị này. Hãy chọn ảnh QR.",
 };
 
-/** Bước 1: quét VietQR bằng camera sau, hoặc chọn ảnh QR (ảnh chụp màn hình, ảnh gửi qua Zalo). */
+/**
+ * Bước 1: quét VietQR bằng camera sau, hoặc chọn ảnh QR (ảnh chụp màn hình, ảnh gửi qua Zalo).
+ * Web app ngoài màn hình chính iOS: mặc định chụp bằng camera của máy (`<input capture>`) để
+ * không bị hỏi quyền camera mỗi lần mở app; vẫn bấm "Quét trực tiếp" được. Ảnh chụp không lưu
+ * vào thư viện ảnh, chỉ giải mã trên máy.
+ */
 export default function QrScanner() {
     const { handleDetected } = useScanPayContext();
     const videoRef = useRef<HTMLVideoElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const captureInputRef = useRef<HTMLInputElement>(null);
     const [status, setStatus] = useState<CameraStatus>("starting");
     const [error, setError] = useState<string | null>(null);
     const [isReadingFile, setIsReadingFile] = useState(false);
+    /** Người dùng chọn quét trực tiếp dù đang ở web app iOS */
+    const [forceLive, setForceLive] = useState(false);
 
     useEffect(() => {
         let stopped = false;
@@ -56,6 +67,11 @@ export default function QrScanner() {
         };
 
         const start = async () => {
+            if (!forceLive && isIosHomeScreenApp()) {
+                setStatus("capture");
+                return;
+            }
+            setStatus("starting");
             if (!navigator.mediaDevices?.getUserMedia) {
                 setStatus("unavailable");
                 return;
@@ -89,7 +105,7 @@ export default function QrScanner() {
             clearTimeout(timer);
             stream?.getTracks().forEach((track) => track.stop());
         };
-    }, [handleDetected]);
+    }, [handleDetected, forceLive]);
 
     const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -122,7 +138,17 @@ export default function QrScanner() {
                     muted
                     aria-label="Khung quét mã QR"
                 />
-                {status === "scanning" ? (
+                {status === "capture" ? (
+                    <button
+                        type="button"
+                        className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-sm text-white/85"
+                        onClick={() => captureInputRef.current?.click()}
+                        disabled={isReadingFile}
+                    >
+                        {isReadingFile ? <Spinner /> : <Camera className="size-10" />}
+                        <span>{isReadingFile ? "Đang đọc mã QR…" : CAMERA_MESSAGES.capture}</span>
+                    </button>
+                ) : status === "scanning" ? (
                     // Khung ngắm: vùng giữa sáng, viền ngoài tối
                     <div className="pointer-events-none absolute inset-[15%] rounded-lg border-2 border-white/80 shadow-[0_0_0_100vmax_rgb(0_0_0/0.35)]" />
                 ) : (
@@ -139,10 +165,26 @@ export default function QrScanner() {
                 </p>
             ) : (
                 <p className="text-center text-sm text-muted-foreground">
-                    Đưa mã VietQR chuyển khoản vào khung. Mã có sẵn số tiền thì không cần nhập lại.
+                    {status === "capture"
+                        ? "Chụp rõ mã VietQR chuyển khoản. Mã có sẵn số tiền thì không cần nhập lại."
+                        : "Đưa mã VietQR chuyển khoản vào khung. Mã có sẵn số tiền thì không cần nhập lại."}
                 </p>
             )}
 
+            <input
+                ref={captureInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={handleFileChange}
+            />
+            {status === "capture" ? (
+                <Button size="lg" onClick={() => captureInputRef.current?.click()} disabled={isReadingFile}>
+                    {isReadingFile ? <Spinner data-icon="inline-start" /> : <Camera data-icon="inline-start" />}
+                    Chụp mã QR
+                </Button>
+            ) : null}
             <input
                 ref={fileInputRef}
                 type="file"
@@ -159,6 +201,11 @@ export default function QrScanner() {
                 {isReadingFile ? <Spinner data-icon="inline-start" /> : <ImageUp data-icon="inline-start" />}
                 Chọn ảnh QR
             </Button>
+            {status === "capture" ? (
+                <Button variant="ghost" size="sm" onClick={() => setForceLive(true)}>
+                    Quét trực tiếp (sẽ hỏi quyền camera)
+                </Button>
+            ) : null}
         </div>
     );
 }
