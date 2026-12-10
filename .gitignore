@@ -44,8 +44,6 @@ yarn-error.log*
 next-env.d.ts
 /contract/*
 /plan_all/*
-# Added by code-review-graph
-.code-review-graph/
 
 
 Claude outputs/
