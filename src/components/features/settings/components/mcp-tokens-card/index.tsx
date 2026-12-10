@@ -124,7 +124,7 @@ function TokenItem({
     );
 }
 
-/** Tạo / thu hồi token cho agent đọc dữ liệu qua MCP. Nghiệp vụ: .agents/business/mcp.md */
+/** Tạo / thu hồi token cho agent đọc dữ liệu qua MCP. Nghiệp vụ: .claude/business/mcp.md */
 export default function McpTokensCard() {
     const {
         mcpTokens,

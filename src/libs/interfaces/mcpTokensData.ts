@@ -1,4 +1,4 @@
-/** Token cá nhân để agent kết nối MCP (`/api/mcp`). Nghiệp vụ: .agents/business/mcp.md */
+/** Token cá nhân để agent kết nối MCP (`/api/mcp`). Nghiệp vụ: .claude/business/mcp.md */
 
 export enum McpTokenScope {
     READ = "read",
@@ -67,7 +67,7 @@ export interface IMcpClientSnippet {
 }
 
 /**
- * Snippet kết nối cho từng agent. Định dạng theo tài liệu từng client (xem .agents/business/mcp.md);
+ * Snippet kết nối cho từng agent. Định dạng theo tài liệu từng client (xem .claude/business/mcp.md);
  * client đổi định dạng thì sửa ở đây.
  */
 export const MCP_CLIENT_SNIPPETS: IMcpClientSnippet[] = [

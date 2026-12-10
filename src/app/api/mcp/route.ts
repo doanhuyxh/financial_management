@@ -4,7 +4,7 @@ import { handleMcpRequest } from "@/server/mcp/handleMcpRequest";
 
 /**
  * MCP endpoint (Streamable HTTP, stateless). Không qua proxy cookie: xác thực bằng
- * header `X-API-Key: mm_pat_…` bên trong handleMcpRequest. Nghiệp vụ: .agents/business/mcp.md
+ * header `X-API-Key: mm_pat_…` bên trong handleMcpRequest. Nghiệp vụ: .claude/business/mcp.md
  */
 export async function POST(req: NextRequest) {
     try {

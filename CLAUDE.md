@@ -1,47 +1,41 @@
+# Money Manager — Claude Code
+
 @AGENTS.md
 
-<!-- code-review-graph MCP tools -->
-## MCP Tools: code-review-graph
+## Dành riêng cho Claude Code
 
-**This project has a knowledge graph. Start with the code-review-graph
-MCP tools to narrow scope, then read the source.** The graph is cheaper than scanning files and
-gives you structural context (callers, dependents, test coverage) that file search cannot.
+Luật ở `AGENTS.md` (import bên trên) là bắt buộc; tài liệu thật nằm trong `.claude/architecture/` (kỹ thuật chung) và `.claude/business/` (nghiệp vụ theo domain).
+Phần còn lại của `.claude/` là công cụ cho Claude (luật tự nạp, hook, lệnh, skill, subagent) — không ghi tài liệu dự án vào đó.
 
-### When to use graph tools FIRST
+- **Luật tự nạp theo đường dẫn** (`.claude/rules/`): `server.md` (`src/server`, `src/app/api`, `scripts`), `frontend.md` (component, libs, trang),
+  `docs.md` (`.claude/architecture/` + `.claude/business/`, giới hạn 8 KB, tài liệu lệch code), `markdown.md` (mọi `.md`, chuẩn `.markdownlint.jsonc`).
+- **Hook** `.claude/hooks/format-on-edit.mjs` (sau mỗi Edit/Write): `eslint --fix` cho `src/` + `scripts/` và báo lỗi còn lại;
+  sửa bảng markdown về kiểu compact; báo file tài liệu trong `.claude/architecture/` + `.claude/business/` vượt 8 KB.
+- **Quyền** (`.claude/settings.json`): cấm đọc / sửa `.env*`, `rm -rf`, force push; hỏi trước khi commit, push, checkout, cài / gỡ package, chạy script `--apply`.
 
-- **Exploring code**: `semantic_search_nodes_tool` or `query_graph_tool` instead of Grep
-- **Understanding impact**: `get_impact_radius_tool` instead of manually tracing imports
-- **Code review**: `detect_changes_tool` + `get_review_context_tool` instead of reading entire files
-- **Finding relationships**: `query_graph_tool` with callers_of/callees_of/imports_of/tests_for
-- **Architecture questions**: `get_architecture_overview_tool` + `list_communities_tool`
+## Quy trình làm việc
 
-### Verify in the source
+1. **Hiểu trước, code sau.** Việc lớn hơn sửa 1–2 file: đọc file `.claude/architecture/` + `.claude/business/` liên quan + code, đưa kế hoạch ngắn (file nào, thay đổi gì, test gì) và chờ duyệt.
+2. Nghiệp vụ chưa rõ trong `.claude/business/` → hỏi người dùng, không tự bịa.
+3. Tính năng full-stack → skill `/new-feature` (model → service + test → route → networkApi/hook → component).
+4. **Xong việc = `/verify` pass** (lint, test, build). Không báo "xong" khi chưa chạy.
+5. Thay đổi lớn → chạy subagent `reviewer` trước khi giao, sửa mục "Phải sửa".
+6. Task đổi nghiệp vụ / API → hỏi người dùng có cập nhật Sổ tay OfficeHub (dự án `WEB`, nhánh "SRS Money Manager" + "API Money Manager") không;
+   đồng ý → `/wiki update <module>` (subagent `wiki-docs`), không tự viết tay vào sổ tay. Đối soát định kỳ: `/wiki audit <module | tất cả>`.
 
-- Narrow scope with the graph, then read the source. Do not change code from graph output alone.
-- For any non-trivial change, read the implementation and the relevant tests before concluding.
-- Verify the exact source when touching behavior, database logic, migrations, retries, fallbacks,
-  recovery, or compatibility code.
-- When the graph and the source disagree, the source wins. The graph may be stale or may not
-  model that relationship.
-- An empty graph result can mean "not indexed" or "not statically visible", not "does not exist".
+## Lệnh, skill, subagent
 
-### Key Tools
+- Lệnh: `/commit` (kiểm + commit, không push) · `/business <domain>` (tra nghiệp vụ) · `/wiki audit|update <module>` (đối soát / cập nhật SRS + API trên Sổ tay OfficeHub).
+- Skill: `/verify`, `/new-feature`, `/add-env-var`, `/data-migration`; skill thiết kế (`design`, `ui-ux-pro-max`, `ui-styling`, `slides`…) chỉ lưu kết quả vào `plan_all/` (luật 7).
+- Subagent: `reviewer` (soát trước khi giao, chỉ đọc) · `wiki-docs` (đối soát / cập nhật Sổ tay dự án `WEB`; ghi sổ tay chỉ khi người dùng đồng ý).
 
-| Tool | Use when |
-| ------ | ---------- |
-| `detect_changes_tool` | Reviewing code changes — gives risk-scored analysis |
-| `get_review_context_tool` | Need source snippets for review — token-efficient |
-| `get_impact_radius_tool` | Understanding blast radius of a change |
-| `get_affected_flows_tool` | Finding which execution paths are impacted |
-| `query_graph_tool` | Tracing callers, callees, imports, tests, dependencies |
-| `semantic_search_nodes_tool` | Finding functions/classes by name or keyword |
-| `get_architecture_overview_tool` | Understanding high-level codebase structure |
-| `refactor_tool` | Planning renames, finding dead code |
+## Không được làm
 
-### Workflow
+- Không đọc / in / sửa `.env*`. Biến mới → skill `/add-env-var`.
+- Không thêm package khi chưa hỏi. Không tự chạy script với `--apply` trên DB thật.
+- Không commit / push thẳng lên `main` (push `main` = deploy). Làm trên `developer`; push chỉ khi người dùng yêu cầu.
+- Không sửa / skip / xoá test để cho pass; không `eslint-disable` / `@ts-ignore` khi chưa hỏi.
 
-1. The graph auto-updates on file changes (via hooks).
-2. Use `detect_changes_tool` for code review.
-3. Use `get_affected_flows_tool` to understand impact.
-4. Use `query_graph_tool` pattern="tests_for" to check coverage.
-<!-- /code-review-graph MCP tools -->
+## Ghi nhớ
+
+Khi người dùng sửa lại một lỗi lặp lại của bạn, đề xuất thêm 1 dòng luật vào `AGENTS.md` hoặc file `.claude/rules/` phù hợp.

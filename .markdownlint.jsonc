@@ -1,0 +1,30 @@
+// Cấu hình markdownlint chung cho repo (extension VS Code, markdownlint-cli2).
+// Luật viết tương ứng: .claude/rules/markdown.md
+{
+  "default": true,
+
+  // Tài liệu tiếng Việt, bảng nghiệp vụ dài → không giới hạn độ dài dòng.
+  "MD013": false,
+
+  // Cho phép HTML nội tuyến: tài liệu hay ghi chỗ giữ chỗ dạng <id>, <token>, <details>.
+  "MD033": false,
+
+  // File lệnh / skill / agent (.claude/) là prompt: front matter có description/name thay cho tiêu đề H1.
+  "MD041": { "front_matter_title": "^\\s*(title|description|name)\\s*[:=]" },
+
+  // Trùng tiêu đề chỉ báo khi cùng cha (vd. "API" ở nhiều mục là hợp lệ).
+  "MD024": { "siblings_only": true },
+
+  // Thống nhất kiểu viết.
+  "MD003": { "style": "atx" },
+  "MD004": { "style": "dash" },
+  "MD007": { "indent": 2 },
+  "MD046": { "style": "fenced" },
+  "MD048": { "style": "backtick" },
+  "MD049": { "style": "underscore" },
+  "MD050": { "style": "asterisk" },
+
+  // Bảng kiểu compact: | a | b | và | --- | --- | (hook format-on-edit tự sửa).
+  "MD055": { "style": "leading_and_trailing" },
+  "MD060": { "style": "compact" }
+}

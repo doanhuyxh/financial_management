@@ -14,7 +14,7 @@ function ScanPaySteps() {
     return isDataLoading ? <RouteLoading variant="form" /> : <PaymentForm />;
 }
 
-/** Quét VietQR → ghi chi tiêu → mở app ngân hàng. Nghiệp vụ: .agents/business/scan-pay.md */
+/** Quét VietQR → ghi chi tiêu → mở app ngân hàng. Nghiệp vụ: .claude/business/scan-pay.md */
 export default function ScanPayComponent() {
     return (
         <ScanPayContextProvider>

@@ -12,7 +12,7 @@ export const MCP_SERVER_VERSION = "1.1.0";
 /**
  * Tạo MCP server theo scope của token. Chế độ stateless: mỗi request HTTP tạo một server + transport mới.
  * Tool ghi chỉ đăng ký khi có scope `write` (handler tool ghi vẫn tự kiểm lại scope).
- * Nghiệp vụ: .agents/business/mcp.md
+ * Nghiệp vụ: .claude/business/mcp.md
  */
 export function createMcpServer(scopes: readonly string[] = [McpTokenScope.READ]) {
     const canWrite = scopes.includes(McpTokenScope.WRITE);
