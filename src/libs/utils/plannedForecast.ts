@@ -1,7 +1,7 @@
 import { SourcesOfMoneyType } from "@/libs/interfaces/sourcesOfMoneyData";
 
 /**
- * Dự báo theo chi dự kiến (giữ chỗ mềm, `.agents/business/planned-expenses.md`). Dùng chung server + client.
+ * Dự báo theo chi dự kiến (giữ chỗ mềm, `.claude/business/planned-expenses.md`). Dùng chung server + client.
  *
  * - Số còn chi được (`getSpendableAmount`): nguồn thường = số dư; thẻ = hạn mức − dư nợ. Đây là giới hạn
  *   THẬT của mọi khoản trừ tiền — giữ chỗ không chặn gì.

@@ -1,6 +1,6 @@
 /**
  * Hướng dẫn đọc số cho agent (resource `money://guide`, đồng thời là `instructions` của server).
- * Tóm tắt từ .agents/business/ — đổi nghiệp vụ ở đó thì cập nhật ở đây.
+ * Tóm tắt từ .claude/business/ — đổi nghiệp vụ ở đó thì cập nhật ở đây.
  */
 export const MCP_SERVER_INSTRUCTIONS = `Money Manager: personal finance data of ONE user (Vietnamese, currency VND).
 

@@ -10,7 +10,7 @@ Cách làm:
 
 1. Phạm vi: `git status` + `git diff` (chưa commit) hoặc `git diff developer...HEAD` / danh sách file được giao.
 2. Đọc `AGENTS.md`, rồi luật theo phía bị đổi: `.claude/rules/server.md`, `.claude/rules/frontend.md`.
-   Thay đổi chạm nghiệp vụ → đọc đúng file trong `.agents/business/` theo bảng định tuyến của `AGENTS.md` (không đọc hết).
+   Thay đổi chạm nghiệp vụ → đọc đúng file trong `.claude/business/` theo bảng định tuyến của `AGENTS.md` (không đọc hết).
 3. Soát từng file thay đổi:
    - **userId**: mọi query Mongo lọc theo `userId` từ `getCurrentUser`; không lấy từ body / query. Thử nghĩ: user A có đọc / sửa được dữ liệu của B không (IDOR, đặc biệt `findById` / `updateOne` thiếu `userId`)?
    - **Số dư**: `$inc` có điều kiện trong filter, không Mongo transaction, rollback thủ công đúng thứ tự ngược, lỗi rollback được ghi vết (`safeRollback`).
@@ -20,8 +20,8 @@ Cách làm:
    - Layout / page không thêm `cookies()` / `headers()` (giữ static).
    - Component: folder `kebab-case/index.tsx`, dùng lại `common/` + shadcn, không antd, không màu Tailwind thô cho tiền, không `window.confirm`.
    - Kiểu dùng chung ở `src/libs/interfaces/` khớp dữ liệu API (tên field, nullable).
-   - Schema đổi → `.agents/database.md` cập nhật; code đọc chịu được dữ liệu cũ thiếu trường; script migration mặc định dry-run, có `--apply`, idempotent.
-   - Nghiệp vụ đổi → file `.agents/business/*.md` tương ứng đã cập nhật (≤ ~8 KB).
+   - Schema đổi → `.claude/architecture/database.md` cập nhật; code đọc chịu được dữ liệu cũ thiếu trường; script migration mặc định dry-run, có `--apply`, idempotent.
+   - Nghiệp vụ đổi → file `.claude/business/*.md` tương ứng đã cập nhật (≤ ~8 KB).
    - Service ghi số dư đổi → có test trong `src/server/__tests__/` kết thúc bằng `expectLedgerMatches`.
    - Secret: không hard-code; env đọc qua `EnvsConfig`.
    - Hiệu năng: query trong vòng lặp (N+1), thiếu `.lean()` khi chỉ đọc, thiếu index cho filter mới, danh sách không phân trang.

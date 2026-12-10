@@ -5,7 +5,7 @@ import {
 
 /**
  * Tổng hợp tài sản hiện tại từ toàn bộ nguồn tiền (dùng ở dashboard và trang nguồn tiền).
- * Nghiệp vụ: .agents/business/dashboard.md, mục "Tài sản".
+ * Nghiệp vụ: .claude/business/dashboard-assets-cards.md, mục "Tài sản".
  */
 export type AssetGroup = "cash" | "credit";
 

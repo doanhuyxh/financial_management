@@ -14,7 +14,7 @@ import { Spinner } from "@/components/shadcn/ui/spinner";
 import { useSettingsContext } from "@/components/features/settings/context";
 import { formatDate } from "@/libs/utils/formatDate";
 
-/** Đặt / bỏ mốc khóa sổ. Nghiệp vụ: .agents/business/ledger-lock-audit.md */
+/** Đặt / bỏ mốc khóa sổ. Nghiệp vụ: .claude/business/ledger-lock-audit.md */
 export default function LedgerLockCard() {
     const {
         savedLockDay,

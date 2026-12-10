@@ -8,8 +8,8 @@ paths:
 
 # Luật phía client (component, hook, trang)
 
-Nguồn sự thật: `.agents/conventions.md` (component, màu, form, nút), `.agents/pages.md` (URL, menu, điều hướng mobile),
-`.agents/architecture.md` (mô hình SPA, React Query). Next.js 16 khác dữ liệu huấn luyện — đọc `node_modules/next/dist/docs/` trước khi dùng API Next.
+Nguồn sự thật: `.claude/architecture/conventions.md` (component, form, hook), `ui.md` (màu, số tiền, nút, modal), `pages.md` (URL, menu, điều hướng mobile),
+`structure.md` (mô hình SPA), `data-flow.md` (React Query, invalidate). Next.js 16 khác dữ liệu huấn luyện — đọc `node_modules/next/dist/docs/` trước khi dùng API Next.
 
 ## Kiểm nhanh trước khi viết
 

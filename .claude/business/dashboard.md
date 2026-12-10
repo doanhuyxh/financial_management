@@ -2,6 +2,7 @@
 
 > Nguồn sự thật là code; nếu code khác tài liệu, tin code và sửa tài liệu. Nguyên tắc chung: [README.md](README.md).
 > Bảng phí thẻ trên dashboard: [dashboard-card-fees.md](dashboard-card-fees.md). Quy tắc phí thẻ (kỳ sao kê, miễn phí): [credit-card-fees.md](credit-card-fees.md). So sánh thẻ: [card-compare.md](card-compare.md).
+> Tài sản ròng, khối thẻ tín dụng, "Cần chú ý": [dashboard-assets-cards.md](dashboard-assets-cards.md).
 
 `GET /api/dashboard/expenses-summary?year=&month=` chỉ thống kê **chi tiêu**. Thu nhập và dòng tiền nằm ở endpoint `cashflow` (bên dưới). Chuyển tiền không phải thu/chi nên không thống kê (phí chuyển tiền tính là chi tiêu).
 - Khoảng thời gian: ngày 1 00:00 đến ngày cuối tháng 23:59:59.999, theo +07:00 (`src/server/utils/monthRange.ts`). Năm hợp lệ: 1970–9999, ngoài khoảng trả 400.
@@ -23,17 +24,6 @@
 - `incomeByDay: [{ day, label, total }]`: thu nhập từng ngày của tháng đang chọn theo `receivedAt` (giờ VN), đủ mọi ngày, ngày không có thu = 0.
 - `incomeByCategory`: giống `byCategory` của chi tiêu, danh mục đã xóa hẳn thì gom vào "Không xác định".
 - Query key `DASHBOARD_CASHFLOW`, được invalidate bởi mutation expense, income và transfer.
-
-**Tài sản** (tính phía client, `buildAssetsSummary` trong `src/libs/utils/assetsSummary.ts`, từ toàn bộ nguồn tiền; số liệu hiện tại, không đổi khi chọn tháng). Khối `net-worth-hero`: **Tài sản ròng là số chính** (kèm công thức), rồi Tiền mặt, Dư nợ thẻ, Tín dụng còn dùng được (ghi rõ "không tính vào tài sản"). "Tổng tài sản" vẫn được tính (dùng cho tỷ trọng ở bảng chi tiết) nhưng không hiển thị như một ô riêng:
-- **Tiền mặt** = tổng `balance` của mọi nguồn không phải thẻ tín dụng (BANK, CASH, E_WALLET, OTHER).
-- **Tín dụng có thể dùng** = tổng `max(0, creditLimit − currentDebt)` của mọi thẻ, kể cả thẻ không có dư nợ. Thanh % = phần này chia cho tổng `creditLimit`.
-- **Tổng tài sản** = Tiền mặt + Tín dụng có thể dùng.
-- **Tài sản ròng** = Tiền mặt − tổng dư nợ thẻ (có thể âm, khi đó hiển thị màu đỏ).
-- Bảng "Chi tiết tài sản theo nguồn" gom 2 nhóm (Tiền mặt, Tín dụng có thể dùng), **ẩn nguồn có số tiền = 0**, sắp xếp giảm dần; tỷ trọng = số tiền / tổng tài sản.
-
-**Thẻ tín dụng** (khối `credit-cards-panel`, `buildCreditCardsOverview` trong `features/dashboard/utils.ts`): **mọi** nguồn `CREDIT_CARD`, thẻ còn dư nợ lên trước (hạn gần nhất trước), các thẻ còn lại giữ thứ tự nguồn tiền. Ngày đến hạn kế tiếp là lần gần nhất (tính từ hôm nay) có ngày = `dueDate`; tháng ngắn hơn thì lấy ngày cuối tháng. Trạng thái (chỉ khi còn dư nợ): hôm nay / ≤ 3 ngày → đỏ; ≤ 7 ngày → vàng; còn lại → trung tính; không có `dueDate` → "Chưa đặt ngày đến hạn". Hệ thống không theo dõi việc đã thanh toán kỳ nào: còn dư nợ là còn nhắc. Nút **"Trả nợ"** mở `/transactions?type=transfer&action=create&toSourceId=<thẻ>&amount=<dư nợ>` (form chuyển tiền điền sẵn, người dùng chọn nguồn chuyển rồi lưu). Nút **"Đáo hạn"** (cũng chỉ khi còn dư nợ) mở modal ghi lần dùng dịch vụ đáo hạn ngay trên dashboard ([card-rollover.md](card-rollover.md)). Mobile (plan 25): mỗi thẻ một dòng (tên · dư nợ · hạn); chỉ thẻ sắp tới hạn có nút "Trả nợ" lộ ra, còn lại "Trả nợ" / "Ghi đáo hạn" / "Xem chi tiết phí" nằm trong menu "⋯"; hiện 3 thẻ đầu + nút "Xem tất cả N thẻ". Phí và nút "Ghi phí": [dashboard-card-fees.md](dashboard-card-fees.md).
-
-**Cần chú ý** (khối `attention-strip`, `buildAttentionItems`): tối đa 4 mục, ẩn cả khối khi không có mục nào. Desktop: chip gọn một hàng (tiêu đề + nút; mô tả nằm trong tooltip). Mobile (plan 25): chỉ mục đầu tiên rộng hết hàng + nút "và N mục khác cần chú ý" mở drawer liệt kê đủ kèm mô tả; bấm nút trong drawer thì đóng drawer trước rồi mở form. Thứ tự: thẻ còn dư nợ đến hạn ≤ 7 ngày (có nút "Thanh toán", giống "Trả nợ"; thẻ có % phí đáo hạn thì mô tả thêm "đáo hạn mất ≈X" và nút "Đáo hạn" mở modal) → chi dự kiến còn ≤ 7 ngày (gồm đã tới hạn chưa xác nhận) mà nguồn thiếu tiền (nút "Chuyển tiền vào", [planned-expenses.md](planned-expenses.md)) → hành trình đáo hạn có phí tích lũy ≥ 50% gốc (nút "Phân tích" mở trang Hành trình) → theo từng thẻ: phí quản lý > 0 chưa đạt điều kiện miễn trong kỳ, rồi phí thường niên > 0 còn ≤ 30 ngày và chưa đạt miễn → tài sản ròng âm (luôn giữ một chỗ nếu xảy ra: lấy 3 mục đầu + mục này).
 
 Nút "Thêm chi tiêu" (khối "Tháng này") điều hướng tới `/transactions?type=expense&action=create`. Trang Giao dịch mở sẵn modal tạo chi tiêu.
 

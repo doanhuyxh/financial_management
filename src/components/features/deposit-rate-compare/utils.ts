@@ -7,7 +7,7 @@ import {
     type IDepositRateTier,
 } from "@/libs/interfaces/depositRatesData";
 
-/** Nghiệp vụ: .agents/business/deposit-rate-compare.md */
+/** Nghiệp vụ: .claude/business/deposit-rate-compare.md */
 
 export interface IDepositScenario {
     amount: number;

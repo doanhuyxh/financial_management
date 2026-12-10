@@ -4,19 +4,19 @@
 
 ## Dành riêng cho Claude Code
 
-Luật ở `AGENTS.md` (import bên trên) là bắt buộc; tài liệu thật nằm trong `.agents/`. `.claude/` chỉ chứa công cụ cho Claude
-(luật tự nạp, hook, lệnh, skill, subagent) — không ghi nghiệp vụ vào đây.
+Luật ở `AGENTS.md` (import bên trên) là bắt buộc; tài liệu thật nằm trong `.claude/architecture/` (kỹ thuật chung) và `.claude/business/` (nghiệp vụ theo domain).
+Phần còn lại của `.claude/` là công cụ cho Claude (luật tự nạp, hook, lệnh, skill, subagent) — không ghi tài liệu dự án vào đó.
 
 - **Luật tự nạp theo đường dẫn** (`.claude/rules/`): `server.md` (`src/server`, `src/app/api`, `scripts`), `frontend.md` (component, libs, trang),
-  `agents-docs.md` (`.agents/`, giới hạn 8 KB, tài liệu lệch code), `markdown.md` (mọi `.md`, chuẩn `.markdownlint.jsonc`).
+  `docs.md` (`.claude/architecture/` + `.claude/business/`, giới hạn 8 KB, tài liệu lệch code), `markdown.md` (mọi `.md`, chuẩn `.markdownlint.jsonc`).
 - **Hook** `.claude/hooks/format-on-edit.mjs` (sau mỗi Edit/Write): `eslint --fix` cho `src/` + `scripts/` và báo lỗi còn lại;
-  sửa bảng markdown về kiểu compact; báo file `.agents/` vượt 8 KB.
+  sửa bảng markdown về kiểu compact; báo file tài liệu trong `.claude/architecture/` + `.claude/business/` vượt 8 KB.
 - **Quyền** (`.claude/settings.json`): cấm đọc / sửa `.env*`, `rm -rf`, force push; hỏi trước khi commit, push, checkout, cài / gỡ package, chạy script `--apply`.
 
 ## Quy trình làm việc
 
-1. **Hiểu trước, code sau.** Việc lớn hơn sửa 1–2 file: đọc file `.agents/` liên quan + code, đưa kế hoạch ngắn (file nào, thay đổi gì, test gì) và chờ duyệt.
-2. Nghiệp vụ chưa rõ trong `.agents/business/` → hỏi người dùng, không tự bịa.
+1. **Hiểu trước, code sau.** Việc lớn hơn sửa 1–2 file: đọc file `.claude/architecture/` + `.claude/business/` liên quan + code, đưa kế hoạch ngắn (file nào, thay đổi gì, test gì) và chờ duyệt.
+2. Nghiệp vụ chưa rõ trong `.claude/business/` → hỏi người dùng, không tự bịa.
 3. Tính năng full-stack → skill `/new-feature` (model → service + test → route → networkApi/hook → component).
 4. **Xong việc = `/verify` pass** (lint, test, build). Không báo "xong" khi chưa chạy.
 5. Thay đổi lớn → chạy subagent `reviewer` trước khi giao, sửa mục "Phải sửa".

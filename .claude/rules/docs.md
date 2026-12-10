@@ -1,18 +1,19 @@
 ---
 paths:
-  - ".agents/**"
+  - ".claude/architecture/**"
+  - ".claude/business/**"
   - "AGENTS.md"
   - "CLAUDE.md"
 ---
 
-# Luật tài liệu agent (`.agents/`)
+# Luật tài liệu dự án (`.claude/architecture/`, `.claude/business/`)
 
 ## Mỗi file tối đa ~8 KB — vượt thì tách theo domain con
 
 - Trước khi thêm nội dung, kiểm kích thước (`wc -c`). Sẽ vượt 8 KB (8192 byte) → tách TRƯỚC, rồi mới thêm.
-- Tách theo nhóm chủ đề, không cắt giữa một bảng / một quy tắc (vd. `dashboard.md` + `dashboard-card-fees.md`); xoá phần đã chuyển khỏi file cũ.
-- Thêm dòng vào bảng định tuyến trong `AGENTS.md`; sửa mọi liên kết chéo tới phần đã chuyển.
-- Hook `format-on-edit` báo khi một file `.agents/` vượt; `/verify` cũng kiểm.
+- Tách theo nhóm chủ đề (vd. `structure.md` + `data-flow.md`), không cắt giữa một bảng / một quy tắc (vd. `dashboard.md` + `dashboard-card-fees.md`); xoá phần đã chuyển khỏi file cũ.
+- Thêm dòng vào bảng định tuyến trong `AGENTS.md` và mục lục (`.claude/architecture/README.md` hoặc `.claude/business/README.md`); sửa mọi liên kết chéo tới phần đã chuyển.
+- Hook `format-on-edit` báo khi một file tài liệu vượt; `/verify` cũng kiểm.
 
 ## Code và tài liệu khác nhau → tin code, cảnh báo người dùng
 

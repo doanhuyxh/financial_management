@@ -1,7 +1,7 @@
 // Sau mỗi lần Claude sửa file:
 //  - .ts/.tsx/.js/.mjs trong src/ hoặc scripts/ → eslint --fix; còn lỗi thì báo lại cho Claude (exit 2)
 //  - .md (trừ node_modules, .claude/skills của bên thứ ba) → sửa bảng về kiểu compact (| --- |, markdownlint MD060)
-//  - .md trong .agents/ → báo nếu vượt ~8 KB (AGENTS.md: vượt thì tách theo domain con)
+//  - .md trong .claude/architecture/ hoặc .claude/business/ → báo nếu vượt ~8 KB (AGENTS.md: vượt thì tách theo domain con)
 // Chưa có node_modules thì bỏ qua, không chặn công việc.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -64,12 +64,12 @@ if (rel.endsWith('.md')) {
   }
 
   const DOC_MAX_BYTES = 8 * 1024
-  if (rel.startsWith('.agents/')) {
+  if (rel.startsWith('.claude/architecture/') || rel.startsWith('.claude/business/')) {
     const size = statSync(file).size
     if (size > DOC_MAX_BYTES) {
       process.stderr.write(
         `${rel} dài ${(size / 1024).toFixed(1)} KB, vượt giới hạn ~8 KB của tài liệu agent. ` +
-        `Tách theo domain con (xem .claude/rules/agents-docs.md), thêm dòng vào bảng định tuyến trong AGENTS.md, sửa liên kết cũ.\n`)
+        `Tách theo domain con (xem .claude/rules/docs.md), thêm dòng vào bảng định tuyến trong AGENTS.md và README.md mục lục, sửa liên kết cũ.\n`)
       process.exit(2)
     }
   }

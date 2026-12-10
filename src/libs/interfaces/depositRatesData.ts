@@ -1,4 +1,4 @@
-/** So sánh lãi suất gửi tiết kiệm. Nghiệp vụ: .agents/business/deposit-rate-compare.md */
+/** So sánh lãi suất gửi tiết kiệm. Nghiệp vụ: .claude/business/deposit-rate-compare.md */
 
 export enum DepositRateOrigin {
     /** Server tự lấy từ trang chính thức của ngân hàng (dữ liệu công khai, dùng chung mọi user) */

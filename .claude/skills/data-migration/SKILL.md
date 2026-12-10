@@ -6,7 +6,7 @@ argument-hint: "[mô tả thay đổi dữ liệu]"
 
 Thay đổi: $ARGUMENTS
 
-Dự án không có framework migration. Đọc mục "Migration" trong `.agents/database.md` rồi chọn:
+Dự án không có framework migration. Đọc mục "Migration" trong `.claude/architecture/database-writes.md` rồi chọn:
 
 ## a. Backfill lười khi GET
 
@@ -20,10 +20,10 @@ Dùng khi cần sửa dữ liệu mà UI chặn hoặc cần quyết định kh�
 2. Mặc định **dry-run** (chỉ in báo cáo); ghi DB khi có `--apply`; hỗ trợ `--user <id>` nếu hợp lý.
 3. Dùng lại `dbConnect` và model trong `src/server/`; đóng kết nối khi xong.
 4. Idempotent: chạy lại không hỏng dữ liệu. Chạm số dư → sau khi chạy, `bun scripts/reconcile-balances.ts` phải không còn lệch.
-5. Thêm dòng vào bảng script trong `.agents/commands.md`.
+5. Thêm dòng vào bảng script trong `.claude/architecture/commands.md`.
 
 ## Luôn làm
 
-- Cập nhật `.agents/database.md` (bảng schema), `src/libs/interfaces/`, file `.agents/business/` nếu đổi nghiệp vụ.
+- Cập nhật `.claude/architecture/database.md` (bảng schema), `src/libs/interfaces/`, file `.claude/business/` nếu đổi nghiệp vụ.
 - Chỉ chạy dry-run. **Không tự chạy `--apply`** — đưa lệnh cho người dùng (lệnh có `--apply` bị đặt "ask" trong settings).
 - `/verify`.

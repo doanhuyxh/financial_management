@@ -5,7 +5,7 @@ import { RolloverJourneyEndReason } from "@/libs/interfaces/rolloverJourneysData
 
 /**
  * Hành trình đáo hạn của một thẻ: mở ở lần đáo đầu, đóng khi sạch nợ hoặc người dùng kết thúc.
- * Chỉ lưu mốc và gốc; phí, số lần, tự trả tính từ CardRollover và Transfer (xem business/card-rollover.md).
+ * Chỉ lưu mốc và gốc; phí, số lần, tự trả tính từ CardRollover và Transfer (xem business/card-rollover-journey.md).
  */
 export interface IRolloverJourney extends Document {
     userId: Types.ObjectId;

@@ -1,7 +1,7 @@
 # Business logic — Money Manager
 
 > Nghiệp vụ đang chạy. Nguồn sự thật là `src/server/services/*.service.ts`; nếu code khác tài liệu, tin code và sửa tài liệu.
-> Stack, luồng dữ liệu, cache, danh sách trang: [architecture.md](../architecture.md). Schema và quy tắc ghi DB: [database.md](../database.md).
+> Stack, luồng dữ liệu, cache, danh sách trang: [architecture/](../architecture/README.md). Schema và quy tắc ghi DB: [database.md](../architecture/database.md) + [database-writes.md](../architecture/database-writes.md).
 
 ## Đọc file nào
 
@@ -14,9 +14,11 @@
 | Lịch sử giao dịch nguồn tiền, link chia sẻ public | [source-history.md](source-history.md) |
 | Phí thẻ, kỳ sao kê, miễn phí, lãi, `credit-card-fees` API | [credit-card-fees.md](credit-card-fees.md) |
 | Đáo hạn thẻ (CardRollover, phí đáo hạn, modal dashboard) | [card-rollover.md](card-rollover.md) |
+| Hành trình đáo hạn (chuỗi lần đáo, đóng hành trình, mô phỏng, `/rollover-journey`) | [card-rollover-journey.md](card-rollover-journey.md) |
 | Quét VietQR → ghi chi tiêu → mở app ngân hàng (deeplink), `/scan-pay` | [scan-pay.md](scan-pay.md) |
 | Danh mục, `kind` | [categories.md](categories.md) |
-| Dashboard (chi tiêu, dòng tiền, tài sản, dư nợ) | [dashboard.md](dashboard.md) |
+| Dashboard (chi tiêu, dòng tiền, biểu đồ, bố cục trang) | [dashboard.md](dashboard.md) |
+| Dashboard: tài sản ròng, khối thẻ tín dụng, "Cần chú ý" | [dashboard-assets-cards.md](dashboard-assets-cards.md) |
 | Bảng phí thẻ trên dashboard | [dashboard-card-fees.md](dashboard-card-fees.md) |
 | Trang so sánh thẻ | [card-compare.md](card-compare.md) |
 | So sánh lãi suất tiết kiệm, bộ lấy lãi suất từ trang ngân hàng | [deposit-rate-compare.md](deposit-rate-compare.md) |
@@ -44,4 +46,4 @@ Giữ mỗi file ≤ ~8 KB. Vượt thì tách tiếp theo domain con và thêm 
 6. Chuyển tiền không sửa được, chỉ xóa rồi tạo lại.
 7. Xóa giao dịch cũ khi số dư/dư nợ không đủ để hoàn vẫn bị chặn — **cố ý**, user không muốn "xóa và ghi điều chỉnh bù" (đừng đề xuất lại). Muốn đóng băng kỳ cũ thì dùng khóa sổ ([ledger-lock-audit.md](ledger-lock-audit.md)).
 8. `formatMoney` dùng chung ở `src/libs/utils/formatMoney.ts`. `getRefId` vẫn nằm trong utils của từng feature.
-9. **antd đã gỡ xong** (07/11/2026, giữ giao diện như cũ): mọi form dùng react-hook-form + `FormField`; bảng, chọn, ngày, phân trang, menu… dùng bộ component trong `src/components/common/` (xem [conventions.md](../conventions.md)). `reactStrictMode` đã bật.
+9. **antd đã gỡ xong** (07/11/2026, giữ giao diện như cũ): mọi form dùng react-hook-form + `FormField`; bảng, chọn, ngày, phân trang, menu… dùng bộ component trong `src/components/common/` (xem [conventions.md](../architecture/conventions.md)). `reactStrictMode` đã bật.
