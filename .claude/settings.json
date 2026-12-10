@@ -11,7 +11,11 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git show:*)",
-      "Bash(git branch:*)"
+      "Bash(git branch:*)",
+      "mcp__officehub__get_project",
+      "mcp__officehub__list_wiki_pages",
+      "mcp__officehub__search_wiki",
+      "mcp__officehub__get_wiki_page"
     ],
     "ask": [
       "Bash(git commit:*)",

@@ -20,12 +20,14 @@ Phần còn lại của `.claude/` là công cụ cho Claude (luật tự nạp,
 3. Tính năng full-stack → skill `/new-feature` (model → service + test → route → networkApi/hook → component).
 4. **Xong việc = `/verify` pass** (lint, test, build). Không báo "xong" khi chưa chạy.
 5. Thay đổi lớn → chạy subagent `reviewer` trước khi giao, sửa mục "Phải sửa".
+6. Task đổi nghiệp vụ / API → hỏi người dùng có cập nhật Sổ tay OfficeHub (dự án `WEB`, nhánh "SRS Money Manager" + "API Money Manager") không;
+   đồng ý → `/wiki update <module>` (subagent `wiki-docs`), không tự viết tay vào sổ tay. Đối soát định kỳ: `/wiki audit <module | tất cả>`.
 
 ## Lệnh, skill, subagent
 
-- Lệnh: `/commit` (kiểm + commit, không push) · `/business <domain>` (tra nghiệp vụ).
+- Lệnh: `/commit` (kiểm + commit, không push) · `/business <domain>` (tra nghiệp vụ) · `/wiki audit|update <module>` (đối soát / cập nhật SRS + API trên Sổ tay OfficeHub).
 - Skill: `/verify`, `/new-feature`, `/add-env-var`, `/data-migration`; skill thiết kế (`design`, `ui-ux-pro-max`, `ui-styling`, `slides`…) chỉ lưu kết quả vào `plan_all/` (luật 7).
-- Subagent: `reviewer` (soát trước khi giao, chỉ đọc).
+- Subagent: `reviewer` (soát trước khi giao, chỉ đọc) · `wiki-docs` (đối soát / cập nhật Sổ tay dự án `WEB`; ghi sổ tay chỉ khi người dùng đồng ý).
 
 ## Không được làm
 
