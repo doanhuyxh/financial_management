@@ -12,6 +12,7 @@ API: `GET /api/expenses/suggestions`, `/api/incomes/suggestions`, `/api/transfer
 - **Chuyển tiền** trả về: `pairs` (top 3 cặp từ→đến, mỗi cặp kèm `amounts`), `fromSourceIds` (top 3), `topAmounts`.
 
 Cách form dùng:
+
 - Form chi tiêu / thu nhập: ô **Số tiền** đứng đầu (cỡ lớn, tự focus). Dưới nhãn Danh mục là hàng chip "Thường dùng:" (`common/choice-chips`) gồm tối đa 5 `categoryIds`; dưới nhãn Nguồn tiền là tối đa 3 `sourceIds`, mỗi chip kèm số dư (thẻ: "còn <hạn mức còn lại>"). Chỉ hiện mục còn chọn được (đúng loại, chưa lưu trữ; thu nhập bỏ thẻ tín dụng). Bấm chip = chọn giá trị, giống chọn trong Select.
 - Select danh mục và nguồn tiền vẫn có, chia 2 nhóm "Thường dùng" và "Khác" (`groupSuggestedOptions`).
 - Chip số tiền nằm dưới ô Số tiền (`common/amount-suggestion-chips`). Khi chưa chọn danh mục, chip hiện `topAmounts`; khi đã chọn, chip chỉ hiện số tiền của danh mục đó.

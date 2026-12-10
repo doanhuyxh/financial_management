@@ -9,7 +9,7 @@
 **Tự động** — `server/utils/depositRates/providers/`, mỗi ngân hàng một `parse(html)` thuần:
 
 | Provider | Trang | Cách đọc | Sản phẩm (`key`) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `vcb` | vietcombank.com.vn …/KHCN---Lai-suat | JSON nhúng trong thuộc tính HTML (`{Count, UpdatedDate, Data:[{tenorType, tenor, currencyCode, rates}]}`), `rates` thập phân (0.054 = 5,4%) | `vcb:online` (tenorType `Online`), `vcb:counter` (`Savings`); bỏ `FixedDeposit`, ngoại tệ, kỳ hạn ngày |
 | `vietinbank` | vietinbank.vn/ca-nhan/cong-cu-tien-ich/lai-suat-khcn | Bảng HTML tĩnh "Kỳ hạn \| VND \| USD \| EUR" (`termRows.ts`); nhãn hàng là khoảng: "Từ 6 tháng đến dưới 7 tháng" → 6, "Trên 12 tháng đến 13 tháng" → 13; bỏ không kỳ hạn, dưới 1 tháng, "trên 13 đến dưới 18" (14–17), trên 36 | `vietinbank:counter` |
 | `agribank` | agribank.com.vn/vn/lai-suat-tien-gui | Trang nạp bảng bằng jQuery từ mảnh WCM `/wcm/connect/ttkhac/lai-suat/lai-suat-cn?...&cmpntid=…` → provider có `fragmentUrl(pageHtml)` đọc đường dẫn đó từ trang (2 lượt tải), rồi `parse` mảnh: bảng "Kì hạn \| VND \| …", hàng "N Tháng" | `agribank:counter` |

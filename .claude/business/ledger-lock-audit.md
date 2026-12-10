@@ -9,7 +9,7 @@
 - Giao dịch có ngày **trước** mốc (`date < ledgerLockedBefore`) không tạo, sửa, xóa được → 400 "Kỳ đã khóa sổ: không thể thêm, sửa hoặc xóa giao dịch trước ngày DD/MM/YYYY".
 
 | Thao tác | Ngày được kiểm |
-|---|---|
+| --- | --- |
 | Tạo chi tiêu / thu nhập | `spentAt` / `receivedAt` mới |
 | Sửa chi tiêu / thu nhập | **cả** ngày cũ và ngày mới (không dời giao dịch vào hoặc ra khỏi kỳ khóa) |
 | Xóa chi tiêu / thu nhập | ngày cũ |

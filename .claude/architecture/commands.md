@@ -5,9 +5,9 @@ Package manager là **bun** (không dùng npm/yarn/pnpm, không commit `package-
 ## Hằng ngày
 
 | Việc | Lệnh | Ghi chú |
-|---|---|---|
+| --- | --- | --- |
 | Cài dependency | `bun i` | |
-| Dev server | `bun dev` | http://localhost:3000 |
+| Dev server | `bun dev` | <http://localhost:3000> |
 | Build production | `bun run build` | Chạy cả type-check của Next |
 | Lint | `bun run lint` | ESLint 9 flat config (`eslint.config.mjs`) |
 | Test | `bun run test` | `bun test` + `mongodb-memory-server` (lần đầu tải binary mongod). Test ở `src/server/__tests__/`, setup trong `bunfig.toml` |
@@ -20,7 +20,7 @@ Package manager là **bun** (không dùng npm/yarn/pnpm, không commit `package-
 ## Biến môi trường (`.env`, không commit)
 
 | Biến | Dùng cho |
-|---|---|
+| --- | --- |
 | `MONGODB_URI` | Kết nối Mongo (bắt buộc, thiếu thì `connectDb.ts` throw) |
 | `DATABASE_NAME` | Tên database |
 | `JWT_SECRET` | Ký/verify JWT (HS256) |
@@ -35,7 +35,7 @@ Toàn bộ env được đọc tập trung qua `EnvsConfig` trong `src/libs/cons
 Chạy bằng `bun scripts/<file>.ts` từ thư mục gốc (alias `@/` hoạt động). Quy ước viết script: xem [database.md](database-writes.md#migration).
 
 | Script | Việc |
-|---|---|
+| --- | --- |
 | `migrate-income-category-kind.ts` | Chuyển danh mục tên "Thu nhập" sang `kind = INCOME`. Mặc định chạy thử; thêm `--apply` để ghi DB |
 | `backfill-opening-balance.ts` | Chạy một lần trước khi dùng đối soát: bổ sung "Số dư ban đầu" (OPENING) cho nguồn tạo trước khi có BalanceAdjustment, đánh dấu bản ghi số dư ban đầu cũ, đặt `ledgerCompleteAt`. Mặc định chạy thử; `--apply`, `--user <id>` |
 | `reconcile-balances.ts` | So số dư/dư nợ đang lưu với sổ cái, in bù trừ lỗi chưa xử lý. `--apply` sửa số lưu về theo sổ (chỉ nguồn sửa được), `--all` gồm nguồn đã lưu trữ, `--user <id>`. Mã thoát 1 khi còn lệch |
@@ -51,6 +51,7 @@ Chạy bằng `bun scripts/<file>.ts` từ thư mục gốc (alias `@/` hoạt �
 - Production chỉ giữ `console.error`/`console.warn` (`removeConsole`) và không log từng request.
 - Nhánh làm việc là `developer`; chỉ merge vào `main` khi muốn deploy. Mỗi lần deploy các chunk JS đổi nội dung bị tải lại trên điện thoại → gom thay đổi rồi deploy một lần (tiết kiệm 4G).
 - **nginx (đứng trước PM2 :3004) phải bật nén JSON** — `next start` không nén response của route API. Trong block `server`/`location` đang `proxy_pass`:
+
   ```nginx
   gzip on;
   gzip_comp_level 5;
@@ -59,6 +60,7 @@ Chạy bằng `bun scripts/<file>.ts` từ thư mục gốc (alias `@/` hoạt �
   gzip_vary on;
   gzip_types application/json text/plain text/css application/javascript image/svg+xml application/manifest+json;
   ```
+
   `nginx -t && systemctl reload nginx`. Kiểm: `curl -s -D - -o /dev/null -H "Accept-Encoding: gzip" -b "access_token=…" https://<domain>/api/expenses?page=1` phải có `Content-Encoding: gzip`.
 
 ## MCP (agent ngoài đọc dữ liệu)

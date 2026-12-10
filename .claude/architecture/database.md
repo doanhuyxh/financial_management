@@ -9,7 +9,7 @@ MongoDB qua Mongoose 9. Kết nối: `src/server/connectDb.ts` (cache trên `glo
 Cột "Collection" ghi **tên model** (hằng `model…Name` trong từng file model). Không khai `collection` nên Mongoose tự đổi sang chữ thường, số nhiều: tên thật trong MongoDB là `users`, `loginattempts`, `categories`, `sourcesofmoneys`, `expenses`, `incomes`, `plannedexpenses`, `balanceadjustments`, `transfers`, `cardrollovers`, `rolloverjourneys`, `integrityissues`, `transactionaudits`, `idempotencykeys`, `monthlyreports`, `sharelinks`, `mcptokens`, `depositratesnapshots`, `depositrates`. Trong code (`$lookup`, `$unionWith`) luôn dùng `XxxModel.collection.name`, không viết tay.
 
 | Model | Collection | Trường chính | Index |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | User | `user` | fullName, email, password (**bcrypt**), phoneNumber, avatarUrl, tokenVersion, ledgerLockedBefore (khóa sổ, null = không khóa) | |
 | LoginAttempt | `loginAttempt` | key (IP + email, unique), failCount, lockedUntil | `key` unique |
 | Category | `categories` | userId, name, kind (`EXPENSE`/`INCOME`), icon (1 emoji, ≤ 16 ký tự, null), color (`#RRGGBB`, null), sortOrder, archivedAt | `{userId, sortOrder}` |

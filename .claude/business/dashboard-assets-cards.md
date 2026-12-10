@@ -3,6 +3,7 @@
 > Nguồn sự thật là code; nếu code khác tài liệu, tin code và sửa tài liệu. Chi tiêu, dòng tiền, biểu đồ, bố cục trang: [dashboard.md](dashboard.md).
 
 **Tài sản** (tính phía client, `buildAssetsSummary` trong `src/libs/utils/assetsSummary.ts`, từ toàn bộ nguồn tiền; số liệu hiện tại, không đổi khi chọn tháng). Khối `net-worth-hero`: **Tài sản ròng là số chính** (kèm công thức), rồi Tiền mặt, Dư nợ thẻ, Tín dụng còn dùng được (ghi rõ "không tính vào tài sản"). "Tổng tài sản" vẫn được tính (dùng cho tỷ trọng ở bảng chi tiết) nhưng không hiển thị như một ô riêng:
+
 - **Tiền mặt** = tổng `balance` của mọi nguồn không phải thẻ tín dụng (BANK, CASH, E_WALLET, OTHER).
 - **Tín dụng có thể dùng** = tổng `max(0, creditLimit − currentDebt)` của mọi thẻ, kể cả thẻ không có dư nợ. Thanh % = phần này chia cho tổng `creditLimit`.
 - **Tổng tài sản** = Tiền mặt + Tín dụng có thể dùng.

@@ -8,7 +8,7 @@
 
 ## Cây thư mục
 
-```
+```text
 src/
   proxy.ts                    # Thay middleware: chặn route chưa đăng nhập (xem business/auth.md)
   app/

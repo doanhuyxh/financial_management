@@ -49,17 +49,40 @@ function splitCells(row) {
   return cells
 }
 
+// MD032: danh sách ở cột 0 đứng ngay sau một dòng chữ (đoạn văn, tiêu đề, dòng in đậm…) → chèn dòng trống trước nó.
+// Bỏ qua front matter, khối code rào, dòng tiếp nối trong danh sách, trích dẫn `>`. Danh sách số chỉ khi bắt đầu từ 1
+// (theo CommonMark, "2." sau đoạn văn là chữ thường, chèn dòng trống sẽ đổi nghĩa).
+function blankBeforeLists(lines) {
+  const out = []
+  let inFence = false
+  let inFront = lines[0] === '---'
+  let inList = false
+  lines.forEach((line, i) => {
+    if (inFront) { out.push(line); if (i > 0 && line === '---') inFront = false; return }
+    if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; inList = false; out.push(line); return }
+    if (inFence) { out.push(line); return }
+    const item = /^([-*+]|1[.)])\s+\S/.test(line)
+    const prev = out[out.length - 1]
+    if (item && !inList && prev !== undefined && prev.trim() && !/^\s/.test(prev) && !prev.startsWith('>')) out.push('')
+    if (item || /^\s+([-*+]|\d+[.)])\s/.test(line)) inList = true
+    else if (!line.trim()) inList = false
+    out.push(line)
+  })
+  return out
+}
+
 if (rel.endsWith('.md')) {
   if (!rel.includes('node_modules/') && !rel.startsWith('.claude/skills/')) {
     const src = readFileSync(file, 'utf8')
     let inFence = false
-    const fixed = src.split('\n').map((line) => {
+    const tables = src.split('\n').map((line) => {
       if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; return line }
       const t = line.trim()
       if (inFence || t.length < 3 || !t.startsWith('|') || !t.endsWith('|') || t.endsWith('\\|')) return line
       const cells = splitCells(t.slice(1, -1))
-      return `${line.match(/^\s*/)[0]}| ${cells.join(' | ')} |`
-    }).join('\n')
+      return `${line.match(/^\s*/)[0]}|${cells.map((c) => (c ? ` ${c} ` : ' ')).join('|')}|`
+    })
+    const fixed = blankBeforeLists(tables).join('\n')
     if (fixed !== src) writeFileSync(file, fixed)
   }
 

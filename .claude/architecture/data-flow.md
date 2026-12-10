@@ -4,7 +4,7 @@
 
 ## Luồng dữ liệu
 
-```
+```text
 UI component ──use<Feature>Context()──▶ feature context
   ──▶ React Query hook (libs/hooks/customHooks/useXxx.ts)
   ──▶ networkApi (libs/networkApi/xxx.api.ts, fetcherBackEnd)
@@ -30,7 +30,7 @@ Agent MCP ──POST /api/mcp (X-API-Key: mm_pat_…)──▶ server/mcp/handle
 Key ở `configQueryKey`. Mặc định (`tanstack-provider.tsx`): staleTime 5 phút (plan 20, tiết kiệm 4G; chỉ trong RAM, không persister), gcTime 5 phút, không refetch khi focus lại tab, retry 1 lần, không giữ dữ liệu query trước ở mức global (chỉ list phân trang dùng `keepPreviousData`). `QUERY_STALE_TIME.REFERENCE` và `.TRANSACTION` đều 5 phút; nút **Làm mới** trên header (`layout/refresh-button`) gọi `invalidateQueries({ refetchType: "active" })`. Client gọi API mặc định `cache: "no-store"` (`fetchFromBackEnd`); riêng `GET /api/deposit-rates` dùng `cache: "no-cache"` + ETag/304 (`withEtag` ở `responseServer.ts`) — ngoại lệ duy nhất được cache HTTP. Dữ liệu đổi chủ yếu qua mutation của chính app, nên dựa vào invalidate (ngoại lệ: agent MCP có scope write tạo giao dịch từ ngoài → `useGetSourcesOfMoney` bật `refetchOnWindowFocus`):
 
 | Mutation | Invalidate |
-|---|---|
+| --- | --- |
 | expense | `EXPENSES`, `SOURCES_OF_MONEY`, `DASHBOARD_EXPENSES_SUMMARY`, `DASHBOARD_CASHFLOW` |
 | income | `INCOMES`, `SOURCES_OF_MONEY`, `DASHBOARD_CASHFLOW` |
 | transfer | `TRANSFERS`, `SOURCES_OF_MONEY`, `EXPENSES`, `DASHBOARD_EXPENSES_SUMMARY`, `DASHBOARD_CASHFLOW` |

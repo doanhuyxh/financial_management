@@ -6,7 +6,7 @@
 ## Đọc file nào
 
 | Khi sửa... | Đọc |
-|---|---|
+| --- | --- |
 | Expense, Income, Transfer, `$inc`/rollback số dư | [balance-rules.md](balance-rules.md) |
 | Đối soát sổ cái, IntegrityIssue, Idempotency-Key, `parseMoney`/`parseTransactionDate` | [balance-integrity.md](balance-integrity.md) |
 | Khóa sổ (`ledgerLockedBefore`), lịch sử sửa/xóa giao dịch, trang Cài đặt | [ledger-lock-audit.md](ledger-lock-audit.md) |

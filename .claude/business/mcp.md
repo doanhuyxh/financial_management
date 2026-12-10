@@ -15,7 +15,7 @@ Endpoint **`POST /api/mcp`** là một MCP server (Streamable HTTP, **stateless*
 ### API quản lý token (cần cookie, lọc `userId`)
 
 | | |
-|---|---|
+| --- | --- |
 | `GET /api/settings/mcp-tokens` | token chưa thu hồi (kèm `isExpired`, `lastUsedAt`) |
 | `POST /api/settings/mcp-tokens` `{ label?, expiresInDays: 30 \| 90 \| null, allowWrite? }` | mặc định 90 ngày; `label` ≤ 100 ký tự; tối đa **10** token còn hiệu lực/user; trả `token` một lần |
 | `DELETE /api/settings/mcp-tokens/[id]` | thu hồi một token (đặt `revokedAt`, không hoàn tác) |
@@ -28,7 +28,7 @@ UI: Cài đặt → thẻ "Kết nối agent (MCP)" (`features/settings/componen
 `src/server/mcp/`: `server.ts` (đăng ký), `registerReadTool.ts` (bọc auth context + annotations), `callService.ts` (mở `NextResponse` → `data`; `status=false` → lỗi tool kèm message của service; bỏ `userId`, `__v`, `tokenHash`), `tools/{sources,transactions,reports}.ts` (đọc), `registerWriteTool.ts` + `tools/writes.ts` (ghi, chỉ đăng ký khi token có scope `write` — [mcp-write.md](mcp-write.md)), `guide.ts` (instructions của server, cũng là resource `money://guide`).
 
 | Tool | Service | Input |
-|---|---|---|
+| --- | --- | --- |
 | `list_sources_of_money` | `SourcesOfMoneyService.getSourcesOfMoney` (limit 100) | `type?`, `search?` |
 | `get_source_transactions` | `SourceTransactionsService.getSourceTransactions` | `sourceId`, `kind?`, `from?`, `to?`, `page?`, `limit?` |
 | `get_reconcile` | `BalanceReconcileService.getReconcile` (chỉ xem) | `sourceId` |
@@ -52,7 +52,7 @@ UI: Cài đặt → thẻ "Kết nối agent (MCP)" (`features/settings/componen
 UI Cài đặt có chip chọn client và snippet copy sẵn (`MCP_CLIENT_SNIPPETS` trong `libs/interfaces/mcpTokensData.ts`; client đổi định dạng thì sửa ở đó). Server key `money-manager`, URL `<origin>/api/mcp`, header `X-API-Key: mm_pat_…`:
 
 | Client | Cách thêm |
-|---|---|
+| --- | --- |
 | Claude Code | `claude mcp add --transport http money-manager <url> --header "X-API-Key: …"`. Claude Desktop "Connectors" cần OAuth (chưa có) → dùng Claude Code hoặc cầu nối stdio `mcp-remote` |
 | Codex | `~/.codex/config.toml`: `[mcp_servers.money-manager]` với `url` và `http_headers = { "X-API-Key" = "…" }` (hoặc `env_http_headers` để lấy từ biến môi trường) |
 | GitHub Copilot (VS Code) | `.vscode/mcp.json`: `servers.money-manager = { type: "http", url, headers: { "X-API-Key": "${input:money-manager-token}" } }` + `inputs` kiểu `promptString`/`password` — token không nằm trong file |

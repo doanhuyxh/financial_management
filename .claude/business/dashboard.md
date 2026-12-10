@@ -5,6 +5,7 @@
 > Tài sản ròng, khối thẻ tín dụng, "Cần chú ý": [dashboard-assets-cards.md](dashboard-assets-cards.md).
 
 `GET /api/dashboard/expenses-summary?year=&month=` chỉ thống kê **chi tiêu**. Thu nhập và dòng tiền nằm ở endpoint `cashflow` (bên dưới). Chuyển tiền không phải thu/chi nên không thống kê (phí chuyển tiền tính là chi tiêu).
+
 - Khoảng thời gian: ngày 1 00:00 đến ngày cuối tháng 23:59:59.999, theo +07:00 (`src/server/utils/monthRange.ts`). Năm hợp lệ: 1970–9999, ngoài khoảng trả 400.
 - `byCategory`: tổng theo danh mục (pie chart), sắp xếp theo tổng giảm dần.
 - `byDay`: tổng theo từng ngày trong tháng (bar chart), ngày không có chi tiêu vẫn có giá trị 0.
@@ -16,6 +17,7 @@
 - **Cảm ứng** (mọi biểu đồ `common/bar-chart`): chạm cột lần đầu mở tooltip số tiền, chạm lần nữa mới chạy hành động của cột (VD mở chi tiêu ngày đó); cột không có hành động thì chạm lần nữa để đóng. Chuột và bàn phím: rê/focus xem tooltip, bấm một lần là chạy hành động.
 
 **Dòng tiền** — `GET /api/dashboard/cashflow?year=&month=` (`DashboardService.getCashflowSummary`), dùng cho khối "Tháng này" và khối biểu đồ (tab Ngày, Tháng) (`incomeByCategory` vẫn trả về nhưng UI hiện chưa dùng):
+
 - `totalIncome` = tổng Income theo `receivedAt`; `totalExpense` = tổng Expense theo `spentAt` (**gồm phí chuyển tiền**), cùng khoảng tháng +07:00 như trên. Income cũ vào thẻ tín dụng (trước khi bị chặn) vẫn tính là thu nhập.
 - `net = totalIncome − totalExpense`; `savingsRate = net / totalIncome`, là `null` khi tháng không có thu nhập (UI hiện "—").
 - `trend`: 6 tháng tính lùi từ tháng đang chọn (gồm tháng đó), mỗi tháng có `income, expense, net`, nhóm theo tháng giờ VN. UI bỏ các tháng trống ở đầu (trước khi bắt đầu ghi) và gắn "*" cho tháng đang chạy. `previous` = cả tháng liền trước.

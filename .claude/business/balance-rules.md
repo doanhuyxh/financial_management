@@ -9,7 +9,7 @@ Mọi giao dịch đều cập nhật số dư bằng `$inc` atomic với điề
 ## Chi tiêu (Expense) — `expenses.service.ts`
 
 | | Nguồn thường | Thẻ tín dụng |
-|---|---|---|
+| --- | --- | --- |
 | Tạo (apply) | `balance −= amount`, yêu cầu `balance ≥ amount` ("Số dư nguồn tiền không đủ") | `currentDebt += amount`, yêu cầu ≤ creditLimit ("Vượt hạn mức tín dụng còn lại") |
 | Xóa (revert) | `balance += amount` | `currentDebt −= amount` (không xuống dưới 0) |
 | Sửa cùng nguồn | một `$inc` theo chênh lệch (chi thêm thì cần đủ phần thêm), lỗi ghi document thì `$inc` ngược | như cột bên |
@@ -25,7 +25,7 @@ Mọi giao dịch đều cập nhật số dư bằng `$inc` atomic với điề
 **Không ghi thu nhập vào thẻ tín dụng.** Tạo, hoặc sửa mà nguồn (mới hay giữ nguyên) là thẻ, đều trả 400 "Không ghi thu nhập vào thẻ tín dụng. Hãy dùng Chuyển tiền từ nguồn khác để trả nợ thẻ". Trả nợ thẻ chỉ đi qua Transfer thường → thẻ (4.3). Form thu nhập ẩn thẻ khỏi ô chọn nguồn; thu nhập cũ đã gắn với thẻ chỉ xóa được hoặc phải chuyển sang nguồn khác khi sửa (form báo lỗi ở ô nguồn).
 
 | | Nguồn thường | Thẻ tín dụng (chỉ thu nhập cũ) |
-|---|---|---|
+| --- | --- | --- |
 | Tạo (apply) | `balance += amount` | ❌ bị chặn |
 | Xóa (revert) | `balance −= amount`, yêu cầu `balance ≥ amount` (nếu đã tiêu hết thì không xóa được) | `currentDebt += amount` (trong hạn mức) |
 | Sửa | cùng nguồn: một `$inc` theo chênh lệch (bớt thì cần số dư ≥ phần bớt); đổi nguồn: revert cũ rồi apply mới, có rollback | phải chuyển sang nguồn thường |
@@ -37,7 +37,7 @@ Chỉ có **tạo** và **xóa**. **Không có sửa** (không có PUT). Lõi `c
 Các trường hợp được phép (`validateTransferRules`):
 
 | Từ → Đến | Phí | Bên chuyển | Bên nhận |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Thường → Thường | **Không cho phép phí** | `balance −= amount` (phải đủ số dư) | `balance += amount` |
 | Thường → Thẻ (trả nợ thẻ) | **Không cho phép phí** | `balance −= amount` | `currentDebt −= amount`; amount ≤ dư nợ hiện tại |
 | Thẻ → Thường (rút/chuyển tiền từ thẻ) | Cho phép `feePercent` | `currentDebt += amount` (≤ hạn mức còn lại) | `balance += amount − feeAmount` |
@@ -46,6 +46,7 @@ Các trường hợp được phép (`validateTransferRules`):
 Nguồn chuyển và nguồn nhận phải khác nhau.
 
 **Phí chuyển đổi (chỉ khi chuyển từ thẻ tín dụng):**
+
 - `feeAmount = round(amount × feePercent / 100)` và phải `< amount`.
 - Khi có phí, bắt buộc chọn `feeCategoryId`. Hệ thống tự tạo một **Expense** với: nguồn = thẻ chuyển, amount = feeAmount, note = note của transfer (hoặc "Phí chuyển đổi X%"), `spentAt = transferredAt`, `skipBalanceAdjust: true`. ID của expense này lưu vào `transfer.feeExpenseId`.
 - **Phí tối thiểu của thẻ:** nếu `feePercent > 0` và thẻ chuyển có `cashAdvanceFeeMin` thì `feeAmount = max(round(amount × feePercent / 100), cashAdvanceFeeMin)` (áp dụng cho mọi lần chuyển có phí từ thẻ đó). Form tự điền `feePercent` = `cashAdvanceFeePercent` của thẻ khi chọn nguồn chuyển (sửa được) và hiện lưu ý lãi tính ngay từ ngày rút nếu thẻ có `interestRate`.

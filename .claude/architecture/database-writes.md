@@ -16,12 +16,14 @@
 Dự án **không có framework migration**. Có hai cách:
 
 **a. Backfill lười khi GET** — dùng cho trường mới có thể suy ra từ dữ liệu sẵn có. Đã dùng cho:
+
 - `sortOrder` của Category/SourceOfMoney: thiếu thì backfill khi GET danh sách.
 - `Category.kind`: thiếu thì backfill khi GET (chỉ được Income dùng → `INCOME`, còn lại → `EXPENSE`), mỗi user một lần trên mỗi tiến trình server (cache trong bộ nhớ).
 
 Code đọc phải chịu được dữ liệu cũ thiếu trường (ví dụ thẻ cũ thiếu `currentDebt` coi là 0).
 
 **b. Script một lần** trong `scripts/` — dùng khi cần sửa dữ liệu mà UI chặn, hoặc cần quyết định không suy ra tự động được. Quy ước (theo `scripts/migrate-income-category-kind.ts`):
+
 - Comment đầu file giải thích lý do và cách chạy.
 - Mặc định **chạy thử (dry-run)**, chỉ in báo cáo; ghi DB khi có cờ `--apply`.
 - Dùng lại `dbConnect` và model trong `src/server/`; đóng kết nối khi xong.

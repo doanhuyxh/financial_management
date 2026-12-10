@@ -3,7 +3,7 @@
 > Nguồn sự thật là code. Cấu trúc thư mục và luồng dữ liệu: [architecture.md](structure.md).
 
 | URL | Feature folder | Nội dung |
-|---|---|---|
+| --- | --- | --- |
 | `/` | `auth-login` | Đăng nhập |
 | `/dashboard` | `dashboard` | Thống kê tháng, tài sản, dòng tiền, dư nợ thẻ |
 | `/transactions` | `transactions` | Gộp chi tiêu / thu nhập / chuyển tiền, chọn bằng `?type=expense\|income\|transfer` (Segmented). Render nguyên feature `expenses` / `incomes` / `transfers`; danh sách nhóm theo ngày (`common/grouped-transaction-list`) + dải tổng. `?action=create` mở sẵn modal; chi tiêu nhận thêm `sourceOfMoneyId`/`amount`/`note`/`cardFeeType`/`date`, chuyển tiền nhận `fromSourceId`/`toSourceId`/`amount`. `?t=` đổi key để mount lại (mở form lần nữa). Tạo URL bằng `buildTransactionsUrl` (`libs/utils/transactionsUrl.ts`) |

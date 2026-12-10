@@ -27,7 +27,7 @@
 
 Mẫu tham chiếu: `src/components/features/categories/`.
 
-```
+```text
 features/<feature>/
   index.tsx                 # Chỉ compose: Provider + component con (không business logic)
   context/

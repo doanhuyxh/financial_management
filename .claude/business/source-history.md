@@ -9,7 +9,7 @@
 **Không lưu riêng:** mỗi lần gọi, `querySourceTransactions` gộp bằng `$unionWith` từ dữ liệu hiện tại. Sửa/xóa giao dịch thì lịch sử đổi theo, và thời gian là ngày người dùng nhập.
 
 | Dòng (`kind`) | Collection | Điều kiện | Thời gian | `delta` nguồn thường | `delta` thẻ (dư nợ) |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | `EXPENSE` | expenses | `sourceOfMoneyId`, **`skipBalanceAdjust ≠ true`** | `spentAt` | −amount | +amount |
 | `INCOME` | incomes | `sourceOfMoneyId` | `receivedAt` | +amount | −amount (thu nhập cũ) |
 | `TRANSFER_OUT` | transfers | `fromSourceId` | `transferredAt` | −amount | +amount |
@@ -34,6 +34,7 @@
 Mỗi link gắn với **đúng một** nguồn tiền; một nguồn có thể có nhiều link (mỗi người nhận một link). Quản lý trong modal "Chia sẻ" (`source-history/components/share-links-modal`) mở từ nút "Chia sẻ" trên trang lịch sử.
 
 **API nội bộ (cần JWT, lọc `userId`):**
+
 - `GET /api/sources-of-money/[id]/shares`: link chưa thu hồi (kèm `isExpired`).
 - `POST /api/sources-of-money/[id]/shares` `{ label?, expiresInDays: 7 | 30 | null, from?, to? }`: mặc định 30 ngày; `label` ≤ 100 ký tự; `from ≤ to`. Trả `token` **đúng một lần**; client ghép URL `<origin>/share/<token>`.
 - `DELETE /api/shares/[shareId]`: thu hồi (đặt `revokedAt`), không hoàn tác.
@@ -41,6 +42,7 @@ Mỗi link gắn với **đúng một** nguồn tiền; một nguồn có thể 
 **Token:** `randomBytes(32)` base64url (43 ký tự). DB chỉ lưu `tokenHash` = SHA-256, nên lộ DB không lộ link.
 
 **API public (không cần đăng nhập):**
+
 - `GET /api/public/shares/[token]`: `{ sourceName, sourceType, from, to, expiresAt }`; tăng `viewCount`, đặt `lastViewedAt`.
 - `GET /api/public/shares/[token]/transactions?page=&limit=&from=&to=`: `{ items: [{ occurredAt, delta, note }], pagination }`.
 - `userId` và `sourceOfMoneyId` lấy từ **ShareLink tìm theo token** (ngoại lệ có kiểm soát của luật "userId từ JWT"); không nhận id nguồn từ URL/query.

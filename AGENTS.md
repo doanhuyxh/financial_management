@@ -1,3 +1,5 @@
+# Money Manager — Agent Hub
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
@@ -8,14 +10,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Money Manager — Agent Hub
-
 App quản lý tài chính cá nhân (tiếng Việt, VND): Next.js 16 + React 19 + MongoDB/Mongoose, frontend và API chung một app. Package manager: **bun**.
 
 File này chỉ là bộ định tuyến. Tài liệu thật nằm trong `.claude/architecture/` (kỹ thuật chung) và `.claude/business/` (nghiệp vụ theo domain) — **đọc file tương ứng trước khi làm việc**.
 
 | Khi bạn cần... | Đọc |
-|---|---|
+| --- | --- |
 | Mục lục tài liệu kỹ thuật | [.claude/architecture/README.md](.claude/architecture/README.md) |
 | Chạy, build, lint, env, script, deploy | [.claude/architecture/commands.md](.claude/architecture/commands.md) |
 | Viết/sửa component, hook, đặt tên, cấu trúc feature | [.claude/architecture/conventions.md](.claude/architecture/conventions.md) |

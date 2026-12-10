@@ -18,7 +18,7 @@ Quyết định của user (30/11/2026): **giữ chỗ mềm** — giữ chỗ k
 ## Luật
 
 | Thao tác | Điều kiện / tác động |
-|---|---|
+| --- | --- |
 | Tạo | Ngày dự kiến **sau hôm nay** (giờ VN), tối đa 5 năm; danh mục chi tiêu đang dùng; nguồn chưa lưu trữ; `$inc reservedAmount` **không kiểm số dư** (được giữ nhiều hơn số đang có) |
 | Sửa (chỉ PENDING) | Cùng nguồn: giữ thêm / bỏ bớt theo chênh lệch. Đổi nguồn: giữ chỗ nguồn mới trước, rồi bỏ nguồn cũ. Giữ nguyên ngày (kể cả đã tới hạn) thì cho qua; đổi ngày thì phải sau hôm nay. Ghi doc filter `status: PENDING`, lỗi thì bù trừ ngược |
 | Hủy (PENDING, bất cứ lúc nào) | Chiếm trạng thái `CANCELLED` trước, rồi bỏ giữ chỗ (`releaseOnSource` kẹp về 0, không bao giờ âm). Không tạo giao dịch |
@@ -33,7 +33,7 @@ Quyết định của user (30/11/2026): **giữ chỗ mềm** — giữ chỗ k
 ## API
 
 | | |
-|---|---|
+| --- | --- |
 | `GET /api/planned-expenses?status=` | mặc định `PENDING` (sắp theo `plannedAt` tăng, tối đa 200); trạng thái khác: 50 bản mới nhất |
 | `POST /api/planned-expenses` `{ categoryId, sourceOfMoneyId, amount, note?, plannedDate: "YYYY-MM-DD" }` | có `withIdempotency` (`planned-expense.create`) |
 | `PUT /api/planned-expenses/[id]` | cùng body |

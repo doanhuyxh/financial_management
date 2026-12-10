@@ -13,7 +13,7 @@
 Quyết định của user (06/11/2026): MCP chỉ đọc, ghi **chỉ** chi tiêu và thu nhập. Không có chuyển tiền, sửa, xóa — đừng thêm lại khi chưa được duyệt.
 
 | Tool | Service | Input (ngoài `idempotencyKey`) |
-|---|---|---|
+| --- | --- | --- |
 | `create_expense` | `ExpensesService.createExpense` | `categoryId`, `sourceOfMoneyId`, `amount`, `note?`, `date?`, `time?`, `cardFeeType?` (trừ `ROLLOVER_FEE`), `foreignFeeType?` |
 | `create_income` | `IncomesService.createIncome` | `categoryId`, `sourceOfMoneyId`, `amount`, `note?`, `date?`, `time?` |
 

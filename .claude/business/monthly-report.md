@@ -27,6 +27,7 @@ Giới hạn: tài sản cuối tháng lấy số dư hiện tại chứ không 
 ## Chia sẻ online có hạn
 
 Dùng collection `shareLinks` với `kind = MONTHLY_REPORT` (link cũ không có `kind` = `SOURCE`), thêm `monthlyReportId`, `sections[]`.
+
 - **Bắt buộc có hạn**: `expiresInDays` 7 (mặc định) hoặc 30, từ chối null/số khác; phải chọn ít nhất một khối.
 - `sections` ⊂ `summary, expense, sources, cards, nextMonth, assets, integrity, note`. Mặc định UI bật 5 khối đầu; `assets` (số dư từng nguồn), `integrity`, `note` là nhạy cảm, mặc định tắt.
 - Server cắt khối trước khi trả (`sanitizeSnapshotForShare`): khối không chọn không có trong JSON; ghi chú từng giao dịch (chi lớn, chi dự kiến) luôn bị xóa; `note` chỉ có khi chọn khối `note`.
