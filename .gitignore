@@ -47,3 +47,6 @@ next-env.d.ts
 
 
 Claude outputs/
+# Claude Code — cấu hình cá nhân
+.claude/settings.local.json
+CLAUDE.local.md
